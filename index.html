@@ -890,25 +890,29 @@ function chatView(on){
   if(!on) return;
   if(!gateOK()){ go("me"); toast("ثبّت البوابة وفعّل الإشعارات عشان تدخل الساحة"); return; }
   renderChat();
-  if(chatOK()){ chatPull(true); chat.timer=setInterval(()=>{ if(document.visibilityState==="visible") chatPull(); },10000); }
+  if(chatOK()){ chatPull(true); chat.timer=setInterval(()=>{ if(document.visibilityState==="visible"&&!chat.busy) chatPull(); },2500); }
 }
 async function chatPull(first){
   if(!cloud.url) cloud.url=await cloudResolveUrl();
   try{
-    const r=await chatReq({action:"chatGet",since:first?0:chat.last});
+    chat.busy=true;
+    const r=await chatReq({action:"chatGet",since:first?0:chat.last,state:first?"":chat.state});
+    chat.busy=false;
+    if(r&&r.ok&&r.same) return;
+    if(r&&r.state) chat.state=r.state;
     if(!r||!r.ok){ if(r&&r.error==="bad_code"){ chat.code=""; LS.set("est_chat_code",""); renderChat(); } return; }
     const atBottom=(window.innerHeight+window.scrollY)>=document.body.scrollHeight-80;
     if(first) chat.msgs=[];
     const byId={}; chat.msgs.forEach(m=>byId[m.id]=m);
     (r.msgs||[]).forEach(m=>{ if(byId[m.id]) Object.assign(byId[m.id],m); else { chat.msgs.push(m); byId[m.id]=m; } });
-    chat.msgs=chat.msgs.filter(m=>!m.del).sort((a,b)=>a.id-b.id);
-    const nl=chat.msgs.length?chat.msgs[chat.msgs.length-1].id:0;
+    chat.msgs=chat.msgs.filter(m=>!m.del&&!(m.pending&&(r.msgs||[]).some(x=>x.n===m.n&&x.x===m.x))).sort((a,b)=>(a.pending?1e15:a.id)-(b.pending?1e15:b.id));
+    const real=chat.msgs.filter(m=>!m.pending), nl=real.length?real[real.length-1].id:0;
     const changed=first||nl!==chat.last||JSON.stringify(r.polls)!==JSON.stringify(chat.polls);
     if(r.cfg&&JSON.stringify(r.cfg)!==JSON.stringify(chat.cfg)){ chat.cfg=r.cfg; renderChat(); }
     chat.last=Math.max(chat.last,nl); chat.polls=r.polls||[]; chat.loaded=true;
     LS.set("est_chat_seen",String(chat.last)); chatDot(false);
     if(changed){ renderChat(); if(first||atBottom) setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50); }
-  }catch(e){}
+  }catch(e){ chat.busy=false; }
 }
 function chatDot(on){ const d=$("chatDot"); if(d) d.style.display=on?"block":"none"; }
 async function chatCheckUnread(){
@@ -953,7 +957,7 @@ function renderChat(){
 }
 function _renderChat(box){
   if(!gateOK()){ box.innerHTML=`<div class="card empty" style="padding:28px 16px">الساحة متاحة للي ثبّتوا البوابة وفعّلوا الإشعارات.<br><button class="btn btn-pri" style="margin-top:12px" onclick="go('me')">كمّل الخطوات</button></div>`; return; }
-  $("chatTools").innerHTML=isAdmin&&gateOK()&&chatOK()?`<button class="btn btn-sec sm" onclick="formPoll()">${SV("plus")} تصويت</button> <button class="btn btn-sec sm" onclick="openChatCfg()">⚙️ الصوت</button>`:"";
+  $("chatTools").innerHTML=isAdmin&&gateOK()&&chatOK()?`<button class="btn btn-sec sm" onclick="formPoll()">${SV("plus")} تصويت</button> <button class="btn btn-sec sm" onclick="openChatCfg()">⚙️ الإعدادات</button>`:"";
   if(!chatOK()){
     box.innerHTML=`<div class="card chat-lock"><div class="cl-ic">${SV("lock")}</div><h3>ساحة خاصة بأعضاء الاستراحة</h3>
       <p>للنقاش في أي أمر يخص الاستراحة. أدخل رمز الدخول مرة وحدة.</p>
@@ -968,7 +972,7 @@ function _renderChat(box){
     const d=String(m.t).split("T")[0]; let sep="";
     if(d!==lastDay){ lastDay=d; sep=`<div class="cm-day">${d===todayISO()?"اليوم":esc(dShort(d))}</div>`; }
     const mineMsg=m.n===me;
-    return sep+`<div class="cm ${mineMsg?"cm-me":""}"><div class="cm-b"><div class="cm-n">${esc(m.n)}${isAdmin?`<button class="cm-del" onclick="chatDel(${m.id})" aria-label="حذف">×</button>`:""}</div>${String(m.x).charCodeAt(0)===1?voiceHtml(m):`<div class="cm-x">${esc(m.x)}</div>`}<div class="cm-t">${chatTime(m.t)}</div></div></div>`;
+    return sep+`<div class="cm ${mineMsg?"cm-me":""}"><div class="cm-b"><div class="cm-n">${esc(m.n)}${isAdmin?`<button class="cm-del" onclick="chatDel(${m.id})" aria-label="حذف">×</button>`:""}</div>${String(m.x).charCodeAt(0)===1?voiceHtml(m):`<div class="cm-x">${esc(m.x)}</div>`}<div class="cm-t">${m.pending?"🕓":chatTime(m.t)}${mineMsg&&!m.pending?" ✓":""}</div></div></div>`;
   }).join("");
   const room=chat.cfg.room&&chat.cfg.roomName?`<div class="card room-b"><span class="rb-ic">🎙️</span><div><b>المحادثة الصوتية مفتوحة</b><small>تكلّم مع الأعضاء مباشرة</small></div><button class="btn btn-pri" onclick="joinRoom()">انضم</button></div>`:"";
   const mic=chat.cfg.voice&&window.MediaRecorder?`<button type="button" class="ci-b" onclick="recToggle()" aria-label="رسالة صوتية">🎤</button>`:"";
@@ -1014,7 +1018,7 @@ async function recToggle(){
       toast("جاري إرسال الرسالة الصوتية…");
       const b64=await new Promise(res=>{const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(",")[1]); fr.readAsDataURL(blob);});
       try{ const r=await chatReq({action:"chatVoice",name:chatName(),b64,mime:blob.type,dur});
-        if(r&&r.ok){ await chatPull(); setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),60); toast("تم الإرسال ✓"); }
+        if(r&&r.ok){ chat.state=""; await chatPull(); setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),60); toast("تم الإرسال ✓"); }
         else toast(r&&r.error==="voice_off"?"الرسائل الصوتية موقفة من المدير":"تعذر الإرسال");
       }catch(e){ toast("تعذر الاتصال"); }
     };
@@ -1043,7 +1047,8 @@ async function joinDaily(){
 function leaveRoom(){ const ov=$("roomOv"); if(ov) ov.remove(); document.body.classList.remove("in-room"); }
 function openChatCfg(){
   const c=chat.cfg;
-  openDlg("إعدادات الصوت في الساحة",`
+  openDlg("إعدادات الساحة",`
+    <label class="aw-row"><span><b>إشعار بالرسائل الجديدة</b><small>يوصل الأعضاء إشعار على الجوال لما أحد يكتب في الساحة (مثل الواتساب)</small></span><input type="checkbox" ${c.pushChat!==false?"checked":""} onchange="chatSetCfg({pushChat:this.checked})"></label>
     <label class="aw-row"><span><b>الرسائل الصوتية</b><small>يقدر الأعضاء يسجّلون ويرسلون رسائل صوتية (حتى دقيقتين)</small></span><input type="checkbox" ${c.voice?"checked":""} onchange="chatSetCfg({voice:this.checked})"></label>
     <div class="aw-row"><span><b>المحادثة الصوتية المباشرة</b><small>${c.room?"الغرفة مفتوحة الحين ✓":"غرفة مكالمة جماعية يدخلها الأعضاء من الساحة"}</small></span></div>
     ${c.room?`<div class="actions"><button class="btn btn-sec" onclick="joinRoom()">انضم</button><button class="btn btn-pri" style="background:#a3352a" onclick="chatSetCfg({room:false})">إغلاق الغرفة</button></div>`
@@ -1059,13 +1064,15 @@ async function chatSetCfg(p){
 }
 async function chatSend(f){
   const text=f.t.value.trim(); if(!text) return;
-  const btn=f.querySelector("button"); btn.disabled=true;
+  const tmp={id:-Date.now(),n:chatName()||"المدير",x:text,t:todayISO()+"T"+new Date().toTimeString().slice(0,5),pending:true};
+  chat.msgs.push(tmp); f.t.value=""; f.t.style.height="auto"; $("emoP")&&$("emoP").classList.remove("on");
+  renderChat(); setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),30);
   try{
     const r=await chatReq({action:"chatPost",name:chatName(),text});
-    if(r&&r.ok){ f.t.value=""; await chatPull(); setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),60); }
-    else toast(r&&r.error==="bad_name"?"اسمك غير موجود في قائمة الأعضاء":r&&r.error==="too_fast"?"لحظة… أرسل مرة ثانية":"تعذر الإرسال");
-  }catch(e){ toast("تعذر الاتصال"); }
-  btn.disabled=false;
+    if(r&&r.ok){ chat.state=""; await chatPull(); }
+    else { chat.msgs=chat.msgs.filter(m=>m!==tmp); renderChat(); const ta=document.querySelector(".chat-in textarea"); if(ta&&!ta.value) ta.value=text;
+      toast(r&&r.error==="bad_name"?"اسمك غير مسجّل على هذا الجوال":r&&r.error==="too_fast"?"لحظة… أرسل مرة ثانية":"تعذر الإرسال"); }
+  }catch(e){ chat.msgs=chat.msgs.filter(m=>m!==tmp); renderChat(); toast("تعذر الاتصال"); }
 }
 async function chatDel(id){
   if(!confirm("حذف هذه الرسالة؟")) return;
