@@ -446,6 +446,32 @@ div.set-list:not(.card){border:1px solid var(--line);border-radius:14px}
 .inst-b{border:none;background:var(--brand);color:#fff;font-weight:700;border-radius:11px;padding:9px 16px;font-size:.88rem}
 .inst-x{border:none;background:none;color:var(--ink-3);width:28px;height:28px;display:grid;place-items:center}.inst-x .ic{width:16px;height:16px}
 .inst-ic{width:42px;height:42px;border-radius:11px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;flex:none}.inst-ic .ic{width:22px;height:22px}
+.nb{position:relative}.nb-dot{display:none;position:absolute;top:5px;left:12px;width:8px;height:8px;border-radius:50%;background:#d9443a}
+@media (max-width:520px){.top .nb{flex-direction:column!important;gap:2px!important;padding:6px 1px!important;font-size:.68rem!important}.top .nb .ic{width:18px;height:18px}}
+.btn.sm{padding:6px 12px;font-size:.78rem;min-height:0}
+.chat-lock{text-align:center;padding:28px 18px}.chat-lock h3{margin:10px 0 6px}.chat-lock p{color:var(--ink-2);font-size:.86rem;line-height:1.7;margin-bottom:14px}
+.cl-ic{width:54px;height:54px;border-radius:16px;margin:0 auto;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center}.cl-ic .ic{width:26px;height:26px}
+.chat-lock form{display:flex;gap:8px}.chat-lock input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:1.1rem;text-align:center;letter-spacing:4px;background:var(--surface);color:var(--ink)}
+.poll{margin-bottom:12px;padding:14px}.pl-h{display:flex;align-items:center;gap:6px;color:var(--gold);font-weight:700;font-size:.8rem}.pl-h small{margin-right:auto;color:var(--ink-3);font-weight:600}.pl-h .ic{width:15px;height:15px}
+.pl-q{font-weight:800;font-size:1rem;margin:6px 0 10px;line-height:1.6}
+.pl-opt{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;width:100%;text-align:right;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;margin-bottom:7px;font:inherit;color:var(--ink)}
+.pl-opt .pl-bar{position:absolute;inset:0 0 0 auto;background:var(--brand-soft);z-index:0;transition:width .3s}
+.pl-opt>*:not(.pl-bar){position:relative;z-index:1}.pl-opt .pl-t{flex:1;font-weight:700;font-size:.9rem}.pl-opt b{color:var(--brand)}
+.pl-opt small{flex-basis:100%;color:var(--ink-3);font-size:.72rem;margin-top:3px;line-height:1.6}
+.pl-opt.mine{border-color:var(--brand)}.poll.closed .pl-opt{opacity:.85}
+.pl-adm{display:flex;gap:8px;margin-top:4px}.pl-adm button{flex:1;border:1px dashed var(--line);background:none;border-radius:10px;padding:7px;font:inherit;font-size:.78rem;color:var(--ink-3)}
+.chat-list{display:flex;flex-direction:column;gap:8px;padding:4px 0 10px;min-height:120px}
+.cm{display:flex}.cm.cm-me{justify-content:flex-start}.cm:not(.cm-me){justify-content:flex-end}
+.cm-b{max-width:82%;background:var(--surface);border:1px solid var(--line);border-radius:16px 16px 4px 16px;padding:8px 12px 6px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.cm.cm-me .cm-b{background:var(--brand-soft);border-color:transparent;border-radius:16px 16px 16px 4px}
+.cm-n{font-weight:800;font-size:.78rem;color:var(--gold);display:flex;align-items:center;gap:6px}.cm.cm-me .cm-n{color:var(--brand)}
+.cm-x{white-space:pre-wrap;word-break:break-word;font-size:.92rem;line-height:1.7;margin-top:2px}
+.cm-t{font-size:.66rem;color:var(--ink-3);text-align:left;margin-top:2px}
+.cm-del{margin-right:auto;border:0;background:none;color:var(--ink-3);font-size:1rem;line-height:1;padding:0 2px}
+.cm-day{align-self:center;font-size:.7rem;color:var(--ink-3);background:var(--surface-2);border-radius:999px;padding:3px 10px;margin:6px 0}
+.chat-in{position:sticky;bottom:10px;display:flex;gap:8px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 6px 20px rgba(0,0,0,.08);z-index:5}
+.chat-in textarea{flex:1;min-width:0;border:0;background:none;resize:none;font:inherit;font-size:.95rem;padding:6px 4px;color:var(--ink);max-height:120px;outline:none}
+.chat-in .btn{padding:9px 14px;flex:none}
 .adm-group{margin:18px 4px 2px;font-size:.8rem;font-weight:700;color:var(--ink-3);letter-spacing:.2px}
 .me-push{display:inline-flex;align-items:center;gap:5px;margin-top:6px;border:1px dashed var(--line);background:var(--surface-2);color:var(--ink-3);border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:600}
 .me-push .ic{width:13px;height:13px}.me-push.on{border-style:solid;border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
@@ -482,7 +508,7 @@ body.gated .top .nav,body.gated #miniFund,body.gated #v-me .section-title,body.g
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
- <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9"/><path d="M10 19a2 2 0 0 0 4 0"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 14 6 9"/><path d="M10 19a2 2 0 0 0 4 0"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M16 3.6a4 4 0 0 1 0 8"/><path d="M22 21v-1a5 5 0 0 0-3.5-4.8"/></symbol>
  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><path d="M7 6V5a2 2 0 0 1 2-2h8"/><circle cx="16.5" cy="15" r="1"/></symbol>
@@ -538,6 +564,7 @@ body.gated .top .nav,body.gated #miniFund,body.gated #v-me .section-title,body.g
     <button class="nb" data-v="members" onclick="go('members')"><svg class="ic"><use href="#i-users"/></svg>الأعضاء</button>
     <button class="nb" data-v="exp" onclick="go('exp')"><svg class="ic"><use href="#i-receipt"/></svg>المصروفات</button>
     <button class="nb" data-v="fund" onclick="go('fund')"><svg class="ic"><use href="#i-wallet"/></svg>الصندوق</button>
+    <button class="nb" data-v="chat" onclick="go('chat')"><svg class="ic"><use href="#i-chat"/></svg>النقاش<i class="nb-dot" id="chatDot"></i></button>
     <button class="nb admin-nav" data-v="admin" onclick="go('admin')"><svg class="ic"><use href="#i-lock"/></svg>المدير</button>
   </div>
 </nav>
@@ -566,6 +593,11 @@ body.gated .top .nav,body.gated #miniFund,body.gated #v-me .section-title,body.g
     <div id="meBox"></div>
     <div class="section-title"><h2>الصندوق باختصار</h2><span onclick="go('fund')" style="cursor:pointer;color:var(--brand);font-weight:600">التفاصيل ←</span></div>
     <div id="miniFund"></div>
+  </section>
+
+  <section class="view" id="v-chat">
+    <div class="section-title"><h2>ساحة النقاش</h2><span id="chatTools"></span></div>
+    <div id="chatBox"></div>
   </section>
 
   <section class="view" id="v-members">
@@ -724,6 +756,7 @@ function go(v){
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
   document.querySelectorAll(".nb").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   window.scrollTo(0,0);
+  if(typeof chatView==="function") chatView(v==="chat");
 }
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2800)}
 const SKINS=[["ahsa","الأحساء","#2a5232","#2f5d34","#c99a32"],["green","الأخضر الملكي","#0e4a3a","#17694f","#c9a24d"],["najdi","النجدي","#9a5a2c","#1f5f6b","#cf8f45"],["heritage","السدو","#7c2416","#2b1d16","#c8923a"],["navy","الكحلي والذهبي","#1d3557","#2b4c7e","#d4af61"],["noir","الأسود والذهبي","#161616","#2a2a2a","#c9a24d"]];
@@ -806,6 +839,136 @@ function openCalendar(){
       <a href="${ICS_URL}" target="_blank" rel="noopener" onclick="setTimeout(closeDlg,300)">${SV("cal")}<b>تقويم الآيفون</b><small>يفتح الملف ثم اضغط «إضافة الكل»</small></a>
     </div>`);
 }
+
+/* ======================= ساحة النقاش والتصويت ======================= */
+const chat={code:LS.get("est_chat_code")||"",msgs:[],polls:[],last:0,timer:null,loaded:false};
+function chatOK(){return isAdmin||!!chat.code}
+function chatReq(p){ return cloudPost(Object.assign({code:chat.code},isAdmin?{pin:cloud.adminPin}:{},p)); }
+function chatName(){ return LS.get("est_me")||""; }
+function chatView(on){
+  clearInterval(chat.timer); chat.timer=null;
+  if(!on) return;
+  renderChat();
+  if(chatOK()){ chatPull(true); chat.timer=setInterval(()=>{ if(document.visibilityState==="visible") chatPull(); },10000); }
+}
+async function chatPull(first){
+  if(!cloud.url) cloud.url=await cloudResolveUrl();
+  try{
+    const r=await chatReq({action:"chatGet",since:first?0:chat.last});
+    if(!r||!r.ok){ if(r&&r.error==="bad_code"){ chat.code=""; LS.set("est_chat_code",""); renderChat(); } return; }
+    const atBottom=(window.innerHeight+window.scrollY)>=document.body.scrollHeight-80;
+    if(first) chat.msgs=[];
+    const byId={}; chat.msgs.forEach(m=>byId[m.id]=m);
+    (r.msgs||[]).forEach(m=>{ if(byId[m.id]) Object.assign(byId[m.id],m); else { chat.msgs.push(m); byId[m.id]=m; } });
+    chat.msgs=chat.msgs.filter(m=>!m.del).sort((a,b)=>a.id-b.id);
+    const nl=chat.msgs.length?chat.msgs[chat.msgs.length-1].id:0;
+    const changed=first||nl!==chat.last||JSON.stringify(r.polls)!==JSON.stringify(chat.polls);
+    chat.last=Math.max(chat.last,nl); chat.polls=r.polls||[]; chat.loaded=true;
+    LS.set("est_chat_seen",String(chat.last)); chatDot(false);
+    if(changed){ renderChat(); if(first||atBottom) setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50); }
+  }catch(e){}
+}
+function chatDot(on){ const d=$("chatDot"); if(d) d.style.display=on?"block":"none"; }
+async function chatCheckUnread(){
+  if(!chatOK()) return;
+  try{ if(!cloud.url) cloud.url=await cloudResolveUrl();
+    const seen=Number(LS.get("est_chat_seen")||0), r=await chatReq({action:"chatGet",since:seen});
+    if(r&&r.ok&&(r.msgs||[]).some(m=>!m.del&&m.id>seen)&&!$("v-chat").classList.contains("on")) chatDot(true);
+  }catch(e){}
+}
+async function chatLogin(f){
+  const code=f.c.value.trim(); if(!code) return;
+  const btn=f.querySelector("button"); btn.disabled=true; btn.textContent="جاري التحقق…";
+  try{
+    if(!cloud.url) cloud.url=await cloudResolveUrl();
+    const r=await cloudPost({action:"chatLogin",code});
+    if(r&&r.ok){ chat.code=code; LS.set("est_chat_code",code); toast("أهلاً بك في ساحة النقاش"); chatView(true); return; }
+    toast(r&&r.error==="unknown_action"?"الساحة غير مفعّلة في الخادم بعد":"الرمز غير صحيح");
+  }catch(e){ toast("تعذر الاتصال"); }
+  btn.disabled=false; btn.textContent="دخول";
+}
+function chatTime(t){
+  if(!t) return ""; const [d,h]=String(t).split("T"); const today=todayISO();
+  return d===today?h:(dShort?dShort(d):d)+" "+h;
+}
+function pollHtml(pl){
+  const me=chatName(), votes=pl.votes||{}, total=Object.keys(votes).length, mine=votes[me];
+  const opts=pl.opts.map((o,i)=>{
+    const who=Object.keys(votes).filter(n=>votes[n]===i), pct=total?Math.round(who.length*100/total):0;
+    return `<button class="pl-opt ${mine===i?"mine":""}" ${pl.closed||(!me&&!isAdmin)?"disabled":""} onclick="pollVote('${pl.id}',${i})">
+      <span class="pl-bar" style="width:${pct}%"></span><span class="pl-t">${mine===i?"✓ ":""}${esc(o)}</span><b>${who.length}</b>
+      ${who.length?`<small>${who.map(esc).join("، ")}</small>`:""}</button>`;
+  }).join("");
+  const adm=isAdmin?`<div class="pl-adm"><button onclick="pollAct('pollClose','${pl.id}')">${pl.closed?"إعادة فتح":"إنهاء التصويت"}</button><button onclick="if(confirm('حذف التصويت؟'))pollAct('pollDel','${pl.id}')">حذف</button></div>`:"";
+  return `<div class="card poll ${pl.closed?"closed":""}"><div class="pl-h">${SV("check")}<span>تصويت${pl.closed?" — منتهي":""}</span><small>${total} صوت</small></div>
+    <div class="pl-q">${esc(pl.q)}</div>${opts}${adm}</div>`;
+}
+function renderChat(){
+  const box=$("chatBox"); if(!box) return;
+  const ta=box.querySelector(".chat-in textarea"), keep=ta?ta.value:"", foc=ta&&document.activeElement===ta;
+  _renderChat(box);
+  const nt=box.querySelector(".chat-in textarea"); if(nt&&keep){ nt.value=keep; if(foc) nt.focus(); }
+}
+function _renderChat(box){
+  $("chatTools").innerHTML=isAdmin?`<button class="btn btn-sec sm" onclick="formPoll()">${SV("plus")} تصويت جديد</button>`:"";
+  if(!chatOK()){
+    box.innerHTML=`<div class="card chat-lock"><div class="cl-ic">${SV("lock")}</div><h3>ساحة خاصة بأعضاء الاستراحة</h3>
+      <p>للنقاش في أي أمر يخص الاستراحة. أدخل رمز الدخول مرة وحدة.</p>
+      <form onsubmit="event.preventDefault();chatLogin(this)"><input name="c" inputmode="numeric" autocomplete="off" placeholder="رمز الدخول" maxlength="10"><button class="btn btn-pri" type="submit">دخول</button></form></div>`;
+    return;
+  }
+  const me=chatName();
+  if(!me&&!isAdmin){ box.innerHTML=`<div class="card empty" style="padding:28px 16px">اختر اسمك أولاً من «بطاقتي» عشان يظهر اسمك في النقاش.<br><button class="btn btn-pri" style="margin-top:12px" onclick="go('me')">اختيار الاسم</button></div>`; return; }
+  const polls=chat.polls.map(pollHtml).join("");
+  let lastDay="";
+  const msgs=chat.msgs.map(m=>{
+    const d=String(m.t).split("T")[0]; let sep="";
+    if(d!==lastDay){ lastDay=d; sep=`<div class="cm-day">${d===todayISO()?"اليوم":esc(dShort(d))}</div>`; }
+    const mineMsg=m.n===me;
+    return sep+`<div class="cm ${mineMsg?"cm-me":""}"><div class="cm-b"><div class="cm-n">${esc(m.n)}${isAdmin?`<button class="cm-del" onclick="chatDel(${m.id})" aria-label="حذف">×</button>`:""}</div><div class="cm-x">${esc(m.x)}</div><div class="cm-t">${chatTime(m.t)}</div></div></div>`;
+  }).join("");
+  box.innerHTML=polls+`<div class="chat-list">${msgs||(chat.loaded?`<div class="empty">ما فيه رسائل للحين، ابدأ النقاش 👋</div>`:`<div class="empty">جاري التحميل…</div>`)}</div>
+    <form class="chat-in" onsubmit="event.preventDefault();chatSend(this)"><textarea name="t" rows="1" maxlength="1000" placeholder="اكتب رسالتك… (تظهر باسم ${esc(me||"المدير")})" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea><button class="btn btn-pri" type="submit" aria-label="إرسال">إرسال</button></form>`;
+}
+async function chatSend(f){
+  const text=f.t.value.trim(); if(!text) return;
+  const btn=f.querySelector("button"); btn.disabled=true;
+  try{
+    const r=await chatReq({action:"chatPost",name:chatName(),text});
+    if(r&&r.ok){ f.t.value=""; await chatPull(); setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),60); }
+    else toast(r&&r.error==="bad_name"?"اسمك غير موجود في قائمة الأعضاء":r&&r.error==="too_fast"?"لحظة… أرسل مرة ثانية":"تعذر الإرسال");
+  }catch(e){ toast("تعذر الاتصال"); }
+  btn.disabled=false;
+}
+async function chatDel(id){
+  if(!confirm("حذف هذه الرسالة؟")) return;
+  try{ const r=await chatReq({action:"chatDel",id}); if(r&&r.ok){ chat.msgs=chat.msgs.filter(m=>m.id!==id); renderChat(); toast("تم الحذف"); } }catch(e){ toast("تعذر الحذف"); }
+}
+async function pollVote(id,i){
+  try{ const r=await chatReq({action:"pollVote",name:chatName(),poll:id,opt:i});
+    if(r&&r.ok){ chat.polls=r.polls; renderChat(); toast("تم تسجيل صوتك ✓"); }
+    else toast(r&&r.error==="closed"?"التصويت منتهي":"تعذر التصويت");
+  }catch(e){ toast("تعذر الاتصال"); }
+}
+async function pollAct(a,id){
+  try{ const r=await chatReq({action:a,poll:id}); if(r&&r.ok){ chat.polls=r.polls; renderChat(); } }catch(e){ toast("تعذر الاتصال"); }
+}
+function formPoll(){
+  openDlg("تصويت جديد",formHtml([
+    `<label>السؤال<textarea name="q" maxlength="200" placeholder="مثلاً: وش رأيكم نجدد فرش الاستراحة؟"></textarea></label>`,
+    `<label>الخيارات (كل خيار في سطر)<textarea name="o" placeholder="موافق&#10;غير موافق&#10;نأجلها">موافق\nغير موافق</textarea></label>`,
+    `<label class="aw-row" style="border:0"><span><b>إشعار للأعضاء</b><small>يوصلهم إشعار بالتصويت الجديد</small></span><input type="checkbox" name="n" checked></label>`
+  ],"نشر التصويت",async f=>{
+    const q=f.q.value.trim(), opts=f.o.value.split("\n").map(s=>s.trim()).filter(Boolean);
+    if(!q) return fErr("اكتب السؤال"); if(opts.length<2) return fErr("اكتب خيارين على الأقل");
+    try{ const r=await chatReq({action:"pollNew",q,opts,notify:f.n.checked});
+      if(r&&r.ok){ chat.polls=r.polls; closeDlg(); renderChat(); window.scrollTo(0,0); toast("تم نشر التصويت ✓"); }
+      else fErr(r&&r.error==="unknown_action"?"حدّث كود السكربت أولاً":"تعذر النشر");
+    }catch(e){ fErr("تعذر الاتصال"); }
+  }));
+}
+setTimeout(()=>{ chatCheckUnread(); if(location.hash==="#chat"&&gateOK()) go("chat"); },2500);
+
 /* ======================= بوابة الدخول: تثبيت + إشعارات ======================= */
 let gateWait=true; setTimeout(()=>{gateWait=false; if(P()) renderMe();},8000);
 function gateOK(){ if(isAdmin||!pushHost()) return true; return isStandalone()&&pushState.on; }
@@ -966,6 +1129,7 @@ function renderAll(){
   if(!P()){ const b=$("meBox"); if(b) b.innerHTML=`<div class="card empty" style="padding:40px 20px">جاري تحميل البيانات…</div>`; return; }
   recalcExtraTotals(P());
   renderHeader(); renderMe(); renderMembers(); renderExpenses(); renderFund(); renderAdmin();
+  if($("v-chat")&&$("v-chat").classList.contains("on")) renderChat();
   if($("admPer")) $("admPer").textContent=`${P().periodLabel||""} ${currentPeriod}`;
   if(!isAdmin&&$("v-admin").classList.contains("on")) go("me");
 }
