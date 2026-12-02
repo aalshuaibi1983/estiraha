@@ -484,6 +484,7 @@ div.set-list:not(.card){border:1px solid var(--line);border-radius:14px}
 .chat-in{position:sticky;bottom:10px;display:flex;gap:8px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 6px 20px rgba(0,0,0,.08);z-index:5}
 .chat-in textarea{flex:1;min-width:0;border:0;background:none;resize:none;font:inherit;font-size:.95rem;padding:6px 4px;color:var(--ink);max-height:120px;outline:none}
 .chat-in .btn{padding:9px 14px;flex:none}
+body:not(.admin) .nb[data-v="members"]{display:none!important}
 .adm-group{margin:18px 4px 2px;font-size:.8rem;font-weight:700;color:var(--ink-3);letter-spacing:.2px}
 .me-push{display:inline-flex;align-items:center;gap:5px;margin-top:6px;border:1px dashed var(--line);background:var(--surface-2);color:var(--ink-3);border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:600}
 .me-push .ic{width:13px;height:13px}.me-push.on{border-style:solid;border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
@@ -765,6 +766,7 @@ function catOf(desc){for(const c of CATS)if(c[3].test(desc||""))return c;return[
 
 /* ======================= الواجهة ======================= */
 function go(v){
+  if(v==="members"&&!isAdmin) v="me";
   document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
   document.querySelectorAll(".nb").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   window.scrollTo(0,0);
@@ -783,7 +785,31 @@ function HC(n,f){try{const v=getComputedStyle(document.documentElement).getPrope
 function applyTheme(){document.documentElement.dataset.skin=curSkin();const t=LS.get("est_theme");const dark=t?t==="dark":(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.theme=dark?"dark":"light";}
 function toggleTheme(){const dark=document.documentElement.dataset.theme==="dark";LS.set("est_theme",dark?"light":"dark");applyTheme();toggleMenu(false)}
-function setMe(n){LS.set("est_me",n);renderMe();pushLink()}
+function pickName(n){
+  if(isAdmin){ LS.set("est_me",n); claimName(n,true); renderMe(); return; }
+  openDlg("تأكيد الاسم",`<p style="line-height:1.9;margin-bottom:14px">بتسجّل جوالك باسم <b>${esc(n)}</b>.<br>بعدها ما تقدر تغيّره إلا عن طريق المدير. متأكد؟</p>
+    <div class="actions"><button class="btn btn-sec" onclick="closeDlg()">رجوع</button><button class="btn btn-pri" onclick="closeDlg();claimName('${jsq(n)}')">نعم، هذا اسمي</button></div>`);
+}
+function devId(){ let d=LS.get("est_dev"); if(!/^[a-f0-9]{24}$/.test(d||"")){ const a=new Uint8Array(12); crypto.getRandomValues(a); d=[...a].map(x=>x.toString(16).padStart(2,"0")).join(""); LS.set("est_dev",d); } return d; }
+function setMe(n){
+  if(!n){ if(!isAdmin) return; LS.set("est_me",""); LS.set("est_claimed",""); renderMe(); pushLink(); return; }
+  claimName(n);
+}
+async function claimName(n,silent){
+  if(!cloud.url) cloud.url=await cloudResolveUrl();
+  if(!silent) toast("جاري تسجيل اسمك…");
+  try{
+    const r=await cloudPost({action:"claim",name:n,dev:devId()});
+    if(r&&r.ok){ LS.set("est_me",n); LS.set("est_claimed",n); cloud.rev=0; await cloudPull(); renderMe(); pushLink(); if(!silent) toast("تم تسجيل اسمك على جوالك ✓"); return true; }
+    const e=r&&r.error;
+    if(e==="unknown_action"){ LS.set("est_me",n); renderMe(); pushLink(); return true; }
+    LS.set("est_me",""); LS.set("est_claimed",""); renderMe();
+    if(e==="taken") openDlg("الاسم مسجّل على جوال ثاني",`<p style="line-height:1.9">اسم <b>${esc(n)}</b> مسجّل على جوال آخر.<br>إذا هذا اسمك، تواصل مع مدير الصندوق عشان يفك الربط، وبعدها اختاره من جديد.</p>`);
+    else if(e==="has_name") openDlg("جوالك مسجّل باسم آخر",`<p style="line-height:1.9">هذا الجوال مسجّل باسم <b>${esc(r.name||"")}</b>.<br>تغيير الاسم يكون عن طريق مدير الصندوق.</p>`);
+    else toast("تعذر تسجيل الاسم");
+  }catch(e){ toast("تعذر الاتصال"); }
+  return false;
+}
 
 function toggleMenu(o){
   if(o){
@@ -791,7 +817,7 @@ function toggleMenu(o){
     const it=(ic,label,fn,extra="")=>`<button class="menu-item" onclick="toggleMenu(false);${fn}">${SV(ic)} ${label}${extra}</button>`;
     let h=it("refresh","تحديث الآن","manualRefresh()")
       +`<button class="menu-item" onclick="toggleTheme()">${SV("moon")} الوضع الليلي <small>${t?(dark?"مفعّل":"مطفأ"):"تلقائي"}</small></button>`
-      +it("user","تغيير اسمي","setMe('');go('me')")
+      +(isAdmin?it("user","تغيير اسمي","setMe('');go('me')"):"")
       +(isStandalone()?"":it("down","تثبيت كتطبيق","installApp()"))
       +(pushSupported()?`<button class="menu-item" onclick="toggleMenu(false);enablePush()">${SV("bell")} الإشعارات <small>${pushState.on?"مفعّلة":"غير مفعّلة"}</small></button>`:"")
       +`<button class="menu-item" onclick="toggleMenu(false);openSkins()"><svg class="ic"><use href="#c-clean"/></svg> الثيم والألوان <small>${(SKINS.find(k=>k[0]===curSkin())||[])[1]||""}</small></button>`;
@@ -856,7 +882,7 @@ function openCalendar(){
 const chat={code:LS.get("est_chat_code")||"",msgs:[],polls:[],last:0,timer:null,loaded:false,cfg:{voice:true,room:false,roomName:""},audio:{},rec:null};
 const EMOJIS="😀 😂 🤣 😊 😍 🥰 😎 🤔 😅 🙂 😢 😡 🙏 🤲 👍 👎 👌 👏 🙌 💪 🤝 ❤️ 💚 🔥 🎉 ✅ ❌ ⭐ ☕ 🫖 🍽️ 🍖 🏠 🌴 🕌 📅 💰 📌 ⚽ 🎂 🌙 ☀️".split(" ");
 function chatOK(){return isAdmin||!!chat.code}
-function chatReq(p){ return cloudPost(Object.assign({code:chat.code},isAdmin?{pin:cloud.adminPin}:{},p)); }
+function chatReq(p){ return cloudPost(Object.assign({code:chat.code,dev:devId()},isAdmin?{pin:cloud.adminPin}:{},p)); }
 function chatName(){ return LS.get("est_me")||""; }
 function chatView(on){
   clearInterval(chat.timer); chat.timer=null;
@@ -1081,7 +1107,7 @@ function gateHtml(m){
   else s2=`<p>عشان يوصلك تذكير السداد وأخبار الاستراحة.</p><button class="btn btn-pri" onclick="enablePush()">${SV("bell")} فعّل الإشعارات</button>`;
   return `<div class="card gate"><h3>أهلاً ${esc(m.name)} 👋</h3><p class="g-sub">عشان تشوف بطاقتك وكشف حسابك ورصيد الصندوق، كمّل الخطوتين:</p>
     ${step(1,inst,"ثبّت البوابة على جوالك",s1)}${step(2,inst&&on,"فعّل الإشعارات",s2)}
-    <button class="g-chg" onclick="setMe('')">مو أنت؟ غيّر الاسم</button></div>`;
+    ${isAdmin?`<button class="g-chg" onclick="setMe('')">غيّر الاسم</button>`:""}</div>`;
 }
 function renderMe(){
   const p=P(), name=LS.get("est_me"), m=p.members.find(x=>x.name===name), box=$("meBox");
@@ -1090,7 +1116,8 @@ function renderMe(){
   if(m&&!gateOK()){ box.innerHTML=gateHtml(m); return; }
   if(!m){
     box.innerHTML=`<div class="card picker"><h3>أهلاً بك</h3><p>اختر اسمك مرة واحدة، وتظهر لك بطاقتك مباشرة في كل زيارة.</p>
-      <div class="name-grid">${p.members.map(x=>`<button onclick="setMe('${jsq(x.name)}')">${esc(x.name)}</button>`).join("")}</div></div>`;
+      <div class="name-grid">${(appConfig.memberNames||p.members.filter(x=>!x._anon).map(x=>x.name)).map(x=>`<button onclick="pickName('${jsq(x)}')">${esc(x)}</button>`).join("")}</div>
+      <p class="hint" style="margin-top:10px">⚠️ اختر اسمك أنت بالضبط، لأنه يتسجّل على جوالك وما يتغيّر إلا عن طريق المدير.</p></div>`;
     return;
   }
   const a=analyzeMember(m,currentPeriod);
@@ -1245,7 +1272,7 @@ function formLogin(){
     else fErr(ok===false?"الرمز غير صحيح":"تعذر الاتصال بالخادم، حاول مرة ثانية");
   }));
 }
-function logout(){ dismissPay(); isAdmin=false; cloud.adminPin=""; renderAll(); toast("تم الخروج من وضع المدير"); }
+function logout(){ dismissPay(); isAdmin=false; cloud.adminPin=""; cloud.rev=0; renderAll(); cloudPull(); toast("تم الخروج من وضع المدير"); }
 function formPin(){
   openDlg("تغيير رمز المدير", formHtml([fIn("pin","الرمز الجديد (4 أرقام أو أكثر)","password","",'inputmode="numeric" autocomplete="off"'),fIn("pin2","تأكيد الرمز","password","",'inputmode="numeric" autocomplete="off"')],"حفظ",f=>{
     const a=f.pin.value.trim(), b=f.pin2.value.trim();
@@ -1824,6 +1851,7 @@ function renderAdmin(){
   <div class="section-title"><h2>الإعدادات</h2></div>
   <div class="card set-list">
     <button onclick="openPeriodTools()">${SV("cal")}<span>الفترات</span><small>التبديل والترحيل</small></button>
+    <button onclick="openClaims()">${SV("lock")}<span>ربط الأعضاء بأجوالهم</span><small>فك الربط لتغيير الاسم</small></button>
     <button onclick="formRefDate()">${SV("cal")}<span>التاريخ المرجعي</span><small class="num">${refDateStr}</small></button>
     <button onclick="formManager()">${SV("user")}<span>اسم مدير الاستراحة</span><small>${esc(MGR()||"غير محدد")}</small></button>
     <button onclick="formPin()">${SV("key")}<span>تغيير رمز المدير</span></button>
@@ -1927,6 +1955,22 @@ async function openPushStatus(){
   }catch(e){ $("dlgBody").innerHTML=`<div class="empty">تعذر الاتصال</div>`; }
 }
 
+async function openClaims(){
+  openDlg("ربط الأعضاء بأجوالهم",`<div class="empty">جاري التحميل…</div>`);
+  const draw=list=>{
+    const names=P().members.map(m=>m.name), set=new Set(list);
+    $("dlgBody").innerHTML=`<p class="hint" style="margin-bottom:8px">كل عضو يتسجّل اسمه على جواله أول مرة يختاره. لو غيّر جواله أو اختار اسم غلط، فك الربط وخله يختار من جديد.</p>
+      <div class="ps-sum"><b class="num">${list.length}</b> من ${names.length} مسجّلين</div>
+      ${names.map(n=>`<div class="ps-row ${set.has(n)?"ok":""}"><span>${esc(n)}</span>${set.has(n)?`<button class="btn btn-sec sm" onclick="releaseClaim('${jsq(n)}')">فك الربط</button>`:`<b>غير مسجّل</b>`}</div>`).join("")}`;
+  };
+  window.__drawClaims=draw;
+  try{ const r=await cloudPost({action:"claimsList",pin:cloud.adminPin}); if(r&&r.ok) draw(r.claims); else $("dlgBody").innerHTML=`<div class="empty">${r&&r.error==="unknown_action"?"حدّث كود السكربت أولاً":"تعذر التحميل"}</div>`; }
+  catch(e){ $("dlgBody").innerHTML=`<div class="empty">تعذر الاتصال</div>`; }
+}
+async function releaseClaim(n){
+  try{ const r=await cloudPost({action:"release",pin:cloud.adminPin,name:n}); if(r&&r.ok){ window.__drawClaims(r.claims); toast(`تم فك ربط ${n}`); } }catch(e){ toast("تعذر الاتصال"); }
+}
+
 function closeRc(){$("rcModal").classList.remove("open")}
 
 /* ======================= الحفظ والمزامنة السحابية ======================= */
@@ -1955,7 +1999,8 @@ function cloudJsonp(url){
   });
 }
 async function cloudGet(withRev){
-  const q=`${cloud.url}?_t=${Date.now()}${withRev&&cloud.rev?"&rev="+cloud.rev:""}`;
+  if(isAdmin&&cloud.adminPin) return await cloudPost({action:"adminGet",pin:cloud.adminPin,rev:withRev?cloud.rev:0});
+  const q=`${cloud.url}?_t=${Date.now()}&dev=${devId()}${withRev&&cloud.rev?"&rev="+cloud.rev:""}`;
   try{const r=await fetch(q,{cache:"no-store",redirect:"follow"}); if(!r.ok) throw 0; return await r.json();}
   catch(e){return await cloudJsonp(q);}
 }
@@ -1967,6 +2012,8 @@ function cloudApply(resp){
   if(!resp||!resp.ok||!resp.data||!Object.keys(resp.data).length) return false;
   appData=resp.data; normalize(appData);
   appConfig=Object.assign({},EMBEDDED_CONFIG,appConfig,resp.config||{});
+  if(!(resp.config||{})._sanitized){ delete appConfig._sanitized; delete appConfig.memberNames; }
+  if(!isAdmin&&resp.config&&resp.config._sanitized){ const me=LS.get("est_me"); if(me&&resp.me!==me&&!cloud.claiming){ cloud.claiming=true; claimName(me,true).finally(()=>cloud.claiming=false); } }
   if(!isAdmin||!appData[currentPeriod]){ currentPeriod=appConfig.defaultPeriod||currentPeriod; if(!appData[currentPeriod]) currentPeriod=Object.keys(appData)[0]; }
   cloud.rev=resp.rev||cloud.rev; LS.set(CLOUD_REV_KEY,String(cloud.rev)); saveLocal(); renderAll(); return true;
 }
@@ -1989,8 +2036,9 @@ async function cloudPush(){
   if(!isAdmin||!cloud.url) return;
   if(cloud.pushing){cloudSchedulePush();return}
   cloud.pushing=true; cloud.dirty=false; cloud.state="saving"; renderHeader();
+  if(appConfig._sanitized||P().members.some(m=>m._anon)){ cloud.pushing=false; cloud.dirty=false; toast("جاري تحميل البيانات الكاملة… أعد المحاولة"); cloud.rev=0; cloudPull(true); return; }
   const payload={action:"save",pin:cloud.adminPin,data:appData,config:Object.assign({},appConfig)};
-  delete payload.config.pin; if(cloud.pendingNewPin) payload.newPin=cloud.pendingNewPin;
+  delete payload.config.pin; delete payload.config.memberNames; if(cloud.pendingNewPin) payload.newPin=cloud.pendingNewPin;
   try{
     const r=await cloudPost(payload); if(!r||!r.ok) throw new Error(r&&r.error||"save");
     cloud.rev=r.rev; cloud.empty=false; LS.set(CLOUD_REV_KEY,String(cloud.rev));
@@ -2008,9 +2056,9 @@ async function cloudLogin(pin){
   try{
     const r=await cloudPost({action:"login",pin}); if(!r||!r.ok) return false;
     cloud.adminPin=pin;
-    const chk=await cloudGet(false);
+    isAdmin=true; const chk=await cloudPost({action:"adminGet",pin});
     if(chk&&chk.ok&&chk.empty){ isAdmin=true; await cloudPush(); }
-    else if(chk&&chk.ok&&chk.data&&String(chk.rev)!==String(cloud.rev)) cloudApply(chk);
+    else if(chk&&chk.ok&&chk.data) cloudApply(chk);
     cloud.state="live"; return true;
   }catch(e){ return null; }
 }
