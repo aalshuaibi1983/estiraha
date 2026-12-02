@@ -848,6 +848,7 @@ function chatName(){ return LS.get("est_me")||""; }
 function chatView(on){
   clearInterval(chat.timer); chat.timer=null;
   if(!on) return;
+  if(!gateOK()){ go("me"); toast("ثبّت البوابة وفعّل الإشعارات عشان تدخل الساحة"); return; }
   renderChat();
   if(chatOK()){ chatPull(true); chat.timer=setInterval(()=>{ if(document.visibilityState==="visible") chatPull(); },10000); }
 }
@@ -870,7 +871,7 @@ async function chatPull(first){
 }
 function chatDot(on){ const d=$("chatDot"); if(d) d.style.display=on?"block":"none"; }
 async function chatCheckUnread(){
-  if(!chatOK()) return;
+  if(!chatOK()||!gateOK()) return;
   try{ if(!cloud.url) cloud.url=await cloudResolveUrl();
     const seen=Number(LS.get("est_chat_seen")||0), r=await chatReq({action:"chatGet",since:seen});
     if(r&&r.ok&&(r.msgs||[]).some(m=>!m.del&&m.id>seen)&&!$("v-chat").classList.contains("on")) chatDot(true);
@@ -910,6 +911,7 @@ function renderChat(){
   const nt=box.querySelector(".chat-in textarea"); if(nt&&keep){ nt.value=keep; if(foc) nt.focus(); }
 }
 function _renderChat(box){
+  if(!gateOK()){ box.innerHTML=`<div class="card empty" style="padding:28px 16px">الساحة متاحة للي ثبّتوا البوابة وفعّلوا الإشعارات.<br><button class="btn btn-pri" style="margin-top:12px" onclick="go('me')">كمّل الخطوات</button></div>`; return; }
   $("chatTools").innerHTML=isAdmin?`<button class="btn btn-sec sm" onclick="formPoll()">${SV("plus")} تصويت جديد</button>`:"";
   if(!chatOK()){
     box.innerHTML=`<div class="card chat-lock"><div class="cl-ic">${SV("lock")}</div><h3>ساحة خاصة بأعضاء الاستراحة</h3>
