@@ -922,14 +922,15 @@ async function chatCheckUnread(){
     if(r&&r.ok&&(r.msgs||[]).some(m=>!m.del&&m.id>seen)&&!$("v-chat").classList.contains("on")) chatDot(true);
   }catch(e){}
 }
+function normDigits(s){ return String(s||"").replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/\s+/g,""); }
 async function chatLogin(f){
-  const code=f.c.value.trim(); if(!code) return;
+  const code=normDigits(f.c.value); if(!code) return;
   const btn=f.querySelector("button"); btn.disabled=true; btn.textContent="جاري التحقق…";
   try{
     if(!cloud.url) cloud.url=await cloudResolveUrl();
     const r=await cloudPost({action:"chatLogin",code});
     if(r&&r.ok){ chat.code=code; LS.set("est_chat_code",code); toast("أهلاً بك في ساحة النقاش"); chatView(true); return; }
-    toast(r&&r.error==="unknown_action"?"الساحة غير مفعّلة في الخادم بعد":"الرمز غير صحيح");
+    toast(r&&r.error==="unknown_action"?"الساحة غير مفعّلة في الخادم بعد":"الرمز غير صحيح، تأكد منه من المدير");
   }catch(e){ toast("تعذر الاتصال"); }
   btn.disabled=false; btn.textContent="دخول";
 }
@@ -1045,9 +1046,28 @@ async function joinDaily(){
   }catch(e){ toast("تعذر الاتصال"); }
 }
 function leaveRoom(){ const ov=$("roomOv"); if(ov) ov.remove(); document.body.classList.remove("in-room"); }
+async function openChatCode(){
+  openDlg("رمز دخول ساحة النقاش",`<div class="empty">جاري التحميل…</div>`);
+  let cur="";
+  try{ const r=await chatReq({action:"chatGetCode"}); if(r&&r.ok) cur=r.code; else { $("dlgBody").innerHTML=`<div class="empty">${r&&r.error==="unknown_action"?"حدّث كود السكربت أولاً":"تعذر التحميل"}</div>`; return; } }
+  catch(e){ $("dlgBody").innerHTML=`<div class="empty">تعذر الاتصال</div>`; return; }
+  const msg=c=>`رمز دخول ساحة النقاش في بوابة الاستراحة: ${c}\n${SITE_LINK}`;
+  $("dlgBody").innerHTML=`<div class="ps-sum">الرمز الحالي: <b class="num" style="letter-spacing:3px">${esc(cur)}</b></div>
+    <p class="hint" style="margin-bottom:10px">لما تغيّر الرمز، كل الأعضاء يطلعون من الساحة ويحتاجون الرمز الجديد.</p>`+
+    formHtml([fIn("nc","الرمز الجديد (4 إلى 12 حرف أو رقم)","text","",'inputmode="numeric" autocomplete="off" maxlength="12"')],"تغيير الرمز",async f=>{
+      const nc=normDigits(f.nc.value);
+      if(!/^[0-9A-Za-z]{4,12}$/.test(nc)) return fErr("الرمز لازم يكون من 4 إلى 12 حرف أو رقم إنجليزي");
+      try{ const r=await chatReq({action:"chatSetCode",newCode:nc});
+        if(r&&r.ok){ toast("تم تغيير الرمز ✓"); openDlg("تم تغيير الرمز",`<div class="ps-sum">الرمز الجديد: <b class="num" style="letter-spacing:3px">${esc(r.code)}</b></div>
+          <div class="actions"><a class="btn btn-pri" target="_blank" href="${waLink(msg(r.code))}">إرسال للقروب في الواتساب</a></div>`); }
+        else fErr(r&&r.error==="unknown_action"?"حدّث كود السكربت أولاً":"تعذر الحفظ");
+      }catch(e){ fErr("تعذر الاتصال"); }
+    })+`<div class="actions" style="margin-top:8px"><a class="btn btn-sec" target="_blank" href="${waLink(msg(cur))}">إرسال الرمز الحالي في الواتساب</a></div>`;
+}
 function openChatCfg(){
   const c=chat.cfg;
   openDlg("إعدادات الساحة",`
+    <div class="aw-row"><span><b>رمز الدخول للساحة</b><small>عرض الرمز الحالي أو تغييره</small></span><button class="btn btn-sec sm" onclick="openChatCode()">الرمز</button></div>
     <label class="aw-row"><span><b>إشعار بالرسائل الجديدة</b><small>يوصل الأعضاء إشعار على الجوال لما أحد يكتب في الساحة (مثل الواتساب)</small></span><input type="checkbox" ${c.pushChat!==false?"checked":""} onchange="chatSetCfg({pushChat:this.checked})"></label>
     <label class="aw-row"><span><b>الرسائل الصوتية</b><small>يقدر الأعضاء يسجّلون ويرسلون رسائل صوتية (حتى دقيقتين)</small></span><input type="checkbox" ${c.voice?"checked":""} onchange="chatSetCfg({voice:this.checked})"></label>
     <div class="aw-row"><span><b>المحادثة الصوتية المباشرة</b><small>${c.room?"الغرفة مفتوحة الحين ✓":"غرفة مكالمة جماعية يدخلها الأعضاء من الساحة"}</small></span></div>
@@ -1872,6 +1892,7 @@ function renderAdmin(){
   <div class="section-title"><h2>الإعدادات</h2></div>
   <div class="card set-list">
     <button onclick="openPeriodTools()">${SV("cal")}<span>الفترات</span><small>التبديل والترحيل</small></button>
+    <button onclick="openChatCode()">${SV("chat")}<span>رمز ساحة النقاش</span><small>عرض وتغيير</small></button>
     <button onclick="openClaims()">${SV("lock")}<span>ربط الأعضاء بأجوالهم</span><small>فك الربط لتغيير الاسم</small></button>
     <button onclick="formRefDate()">${SV("cal")}<span>التاريخ المرجعي</span><small class="num">${refDateStr}</small></button>
     <button onclick="formManager()">${SV("user")}<span>اسم مدير الاستراحة</span><small>${esc(MGR()||"غير محدد")}</small></button>
