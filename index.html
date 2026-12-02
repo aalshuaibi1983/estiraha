@@ -469,6 +469,18 @@ div.set-list:not(.card){border:1px solid var(--line);border-radius:14px}
 .cm-t{font-size:.66rem;color:var(--ink-3);text-align:left;margin-top:2px}
 .cm-del{margin-right:auto;border:0;background:none;color:var(--ink-3);font-size:1rem;line-height:1;padding:0 2px}
 .cm-day{align-self:center;font-size:.7rem;color:var(--ink-3);background:var(--surface-2);border-radius:999px;padding:3px 10px;margin:6px 0}
+.ci-b{flex:none;width:38px;height:38px;border:0;background:var(--surface-2);border-radius:50%;font-size:1.2rem;line-height:1}
+.emo-p{display:none;flex-wrap:wrap;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px;margin-bottom:6px;position:sticky;bottom:72px;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.emo-p.on{display:flex}.emo-p button{width:38px;height:38px;border:0;background:none;font-size:1.35rem;border-radius:10px}.emo-p button:active{background:var(--surface-2)}
+.rec-bar{display:none;align-items:center;gap:8px;background:var(--surface);border:1.5px solid #d9443a;border-radius:16px;padding:8px 10px;margin-bottom:6px;position:sticky;bottom:72px;z-index:6}
+.rec-bar.on{display:flex}.rec-bar span:not(.rec-dot){flex:1;font-size:.8rem;color:var(--ink-3)}.rec-dot{width:10px;height:10px;border-radius:50%;background:#d9443a;animation:recp 1s infinite}
+@keyframes recp{50%{opacity:.25}}
+.vm{display:flex;align-items:center;gap:8px;border:0;background:none;padding:4px 0;min-width:170px;font:inherit;color:inherit}
+.vm-i{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:.85rem;flex:none}
+.vm-w{flex:1;height:22px;background:repeating-linear-gradient(90deg,var(--ink-3) 0 2px,transparent 2px 5px);opacity:.35;border-radius:3px;-webkit-mask:linear-gradient(0deg,transparent 20%,#000 20% 80%,transparent 80%)}
+.vm-d{font-size:.72rem;color:var(--ink-3)}
+.room-b{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;border:1.5px solid var(--brand);background:var(--brand-soft)}
+.room-b div{flex:1}.room-b .btn{width:auto;flex:none;padding:9px 18px}#chatTools{display:flex;gap:6px;flex-wrap:nowrap}#chatTools .btn{white-space:nowrap}.room-b b{display:block;color:var(--brand)}.room-b small{color:var(--ink-3);font-size:.78rem}.rb-ic{font-size:1.6rem}
 .chat-in{position:sticky;bottom:10px;display:flex;gap:8px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 6px 20px rgba(0,0,0,.08);z-index:5}
 .chat-in textarea{flex:1;min-width:0;border:0;background:none;resize:none;font:inherit;font-size:.95rem;padding:6px 4px;color:var(--ink);max-height:120px;outline:none}
 .chat-in .btn{padding:9px 14px;flex:none}
@@ -841,7 +853,8 @@ function openCalendar(){
 }
 
 /* ======================= ساحة النقاش والتصويت ======================= */
-const chat={code:LS.get("est_chat_code")||"",msgs:[],polls:[],last:0,timer:null,loaded:false};
+const chat={code:LS.get("est_chat_code")||"",msgs:[],polls:[],last:0,timer:null,loaded:false,cfg:{voice:true,room:false,roomName:""},audio:{},rec:null};
+const EMOJIS="😀 😂 🤣 😊 😍 🥰 😎 🤔 😅 🙂 😢 😡 🙏 🤲 👍 👎 👌 👏 🙌 💪 🤝 ❤️ 💚 🔥 🎉 ✅ ❌ ⭐ ☕ 🫖 🍽️ 🍖 🏠 🌴 🕌 📅 💰 📌 ⚽ 🎂 🌙 ☀️".split(" ");
 function chatOK(){return isAdmin||!!chat.code}
 function chatReq(p){ return cloudPost(Object.assign({code:chat.code},isAdmin?{pin:cloud.adminPin}:{},p)); }
 function chatName(){ return LS.get("est_me")||""; }
@@ -864,6 +877,7 @@ async function chatPull(first){
     chat.msgs=chat.msgs.filter(m=>!m.del).sort((a,b)=>a.id-b.id);
     const nl=chat.msgs.length?chat.msgs[chat.msgs.length-1].id:0;
     const changed=first||nl!==chat.last||JSON.stringify(r.polls)!==JSON.stringify(chat.polls);
+    if(r.cfg&&JSON.stringify(r.cfg)!==JSON.stringify(chat.cfg)){ chat.cfg=r.cfg; renderChat(); }
     chat.last=Math.max(chat.last,nl); chat.polls=r.polls||[]; chat.loaded=true;
     LS.set("est_chat_seen",String(chat.last)); chatDot(false);
     if(changed){ renderChat(); if(first||atBottom) setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50); }
@@ -912,7 +926,7 @@ function renderChat(){
 }
 function _renderChat(box){
   if(!gateOK()){ box.innerHTML=`<div class="card empty" style="padding:28px 16px">الساحة متاحة للي ثبّتوا البوابة وفعّلوا الإشعارات.<br><button class="btn btn-pri" style="margin-top:12px" onclick="go('me')">كمّل الخطوات</button></div>`; return; }
-  $("chatTools").innerHTML=isAdmin?`<button class="btn btn-sec sm" onclick="formPoll()">${SV("plus")} تصويت جديد</button>`:"";
+  $("chatTools").innerHTML=isAdmin&&gateOK()&&chatOK()?`<button class="btn btn-sec sm" onclick="formPoll()">${SV("plus")} تصويت</button> <button class="btn btn-sec sm" onclick="openChatCfg()">⚙️ الصوت</button>`:"";
   if(!chatOK()){
     box.innerHTML=`<div class="card chat-lock"><div class="cl-ic">${SV("lock")}</div><h3>ساحة خاصة بأعضاء الاستراحة</h3>
       <p>للنقاش في أي أمر يخص الاستراحة. أدخل رمز الدخول مرة وحدة.</p>
@@ -927,10 +941,81 @@ function _renderChat(box){
     const d=String(m.t).split("T")[0]; let sep="";
     if(d!==lastDay){ lastDay=d; sep=`<div class="cm-day">${d===todayISO()?"اليوم":esc(dShort(d))}</div>`; }
     const mineMsg=m.n===me;
-    return sep+`<div class="cm ${mineMsg?"cm-me":""}"><div class="cm-b"><div class="cm-n">${esc(m.n)}${isAdmin?`<button class="cm-del" onclick="chatDel(${m.id})" aria-label="حذف">×</button>`:""}</div><div class="cm-x">${esc(m.x)}</div><div class="cm-t">${chatTime(m.t)}</div></div></div>`;
+    return sep+`<div class="cm ${mineMsg?"cm-me":""}"><div class="cm-b"><div class="cm-n">${esc(m.n)}${isAdmin?`<button class="cm-del" onclick="chatDel(${m.id})" aria-label="حذف">×</button>`:""}</div>${String(m.x).charCodeAt(0)===1?voiceHtml(m):`<div class="cm-x">${esc(m.x)}</div>`}<div class="cm-t">${chatTime(m.t)}</div></div></div>`;
   }).join("");
-  box.innerHTML=polls+`<div class="chat-list">${msgs||(chat.loaded?`<div class="empty">ما فيه رسائل للحين، ابدأ النقاش 👋</div>`:`<div class="empty">جاري التحميل…</div>`)}</div>
-    <form class="chat-in" onsubmit="event.preventDefault();chatSend(this)"><textarea name="t" rows="1" maxlength="1000" placeholder="اكتب رسالتك… (تظهر باسم ${esc(me||"المدير")})" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea><button class="btn btn-pri" type="submit" aria-label="إرسال">إرسال</button></form>`;
+  const room=chat.cfg.room&&chat.cfg.roomName?`<div class="card room-b"><span class="rb-ic">🎙️</span><div><b>المحادثة الصوتية مفتوحة</b><small>تكلّم مع الأعضاء مباشرة</small></div><button class="btn btn-pri" onclick="joinRoom()">انضم</button></div>`:"";
+  const mic=chat.cfg.voice&&window.MediaRecorder?`<button type="button" class="ci-b" onclick="recToggle()" aria-label="رسالة صوتية">🎤</button>`:"";
+  box.innerHTML=room+polls+`<div class="chat-list">${msgs||(chat.loaded?`<div class="empty">ما فيه رسائل للحين، ابدأ النقاش 👋</div>`:`<div class="empty">جاري التحميل…</div>`)}</div>
+    <div class="emo-p" id="emoP">${EMOJIS.map(e=>`<button type="button" onclick="addEmoji('${e}')">${e}</button>`).join("")}</div>
+    <div class="rec-bar" id="recBar"><span class="rec-dot"></span><b id="recT">0:00</b><span>جاري التسجيل…</span><button type="button" class="btn btn-sec sm" onclick="recStop(false)">إلغاء</button><button type="button" class="btn btn-pri sm" onclick="recStop(true)">إرسال</button></div>
+    <form class="chat-in" onsubmit="event.preventDefault();chatSend(this)"><button type="button" class="ci-b" onclick="$('emoP').classList.toggle('on')" aria-label="إيموجي">😊</button>${mic}<textarea name="t" rows="1" maxlength="1000" placeholder="اكتب رسالتك… (تظهر باسم ${esc(me||"المدير")})" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea><button class="btn btn-pri" type="submit" aria-label="إرسال">إرسال</button></form>`;
+}
+
+function addEmoji(e){ const ta=document.querySelector(".chat-in textarea"); if(!ta) return; const s=ta.selectionStart??ta.value.length, en=ta.selectionEnd??s; ta.value=ta.value.slice(0,s)+e+ta.value.slice(en); const p=s+e.length; ta.focus(); try{ta.setSelectionRange(p,p)}catch(x){} }
+function voiceHtml(m){
+  const [,id,dur]=String(m.x).slice(1).split(":"); const d=Number(dur)||0;
+  return `<button class="vm" onclick="playVoice(this,'${esc(id)}')"><span class="vm-i">▶︎</span><span class="vm-w"></span><span class="vm-d">${Math.floor(d/60)}:${String(d%60).padStart(2,"0")}</span></button>`;
+}
+let curAudio=null;
+async function playVoice(btn,id){
+  const ic=btn.querySelector(".vm-i");
+  if(curAudio&&curAudio._id===id&&!curAudio.paused){ curAudio.pause(); ic.textContent="▶︎"; return; }
+  if(curAudio){ curAudio.pause(); document.querySelectorAll(".vm-i").forEach(e=>e.textContent="▶︎"); }
+  try{
+    if(!chat.audio[id]){ ic.textContent="…"; const r=await chatReq({action:"chatAudio",id}); if(!r||!r.ok){ ic.textContent="▶︎"; toast("تعذر تشغيل الرسالة"); return; }
+      const bin=atob(r.b64), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+      chat.audio[id]=URL.createObjectURL(new Blob([u8],{type:r.mime})); }
+    curAudio=new Audio(chat.audio[id]); curAudio._id=id; ic.textContent="❚❚";
+    curAudio.onended=()=>{ic.textContent="▶︎"}; await curAudio.play();
+  }catch(e){ ic.textContent="▶︎"; toast("تعذر التشغيل"); }
+}
+async function recToggle(){
+  if(chat.rec) return recStop(true);
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const types=["audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus","audio/webm"];
+    const mime=types.find(x=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x))||"";
+    const mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:undefined), chunks=[];
+    mr.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+    chat.rec={mr,stream,chunks,t0:Date.now(),send:false};
+    mr.onstop=async()=>{
+      const rc=chat.rec; chat.rec=null; clearInterval(rc.tm); stream.getTracks().forEach(t=>t.stop()); $("recBar")&&$("recBar").classList.remove("on");
+      if(!rc.send) return;
+      const dur=Math.round((Date.now()-rc.t0)/1000); if(dur<1) return toast("التسجيل قصير");
+      const blob=new Blob(chunks,{type:mr.mimeType||mime||"audio/webm"});
+      if(blob.size>1000000) return toast("التسجيل طويل، الحد دقيقتين");
+      toast("جاري إرسال الرسالة الصوتية…");
+      const b64=await new Promise(res=>{const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(",")[1]); fr.readAsDataURL(blob);});
+      try{ const r=await chatReq({action:"chatVoice",name:chatName(),b64,mime:blob.type,dur});
+        if(r&&r.ok){ await chatPull(); setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),60); toast("تم الإرسال ✓"); }
+        else toast(r&&r.error==="voice_off"?"الرسائل الصوتية موقفة من المدير":"تعذر الإرسال");
+      }catch(e){ toast("تعذر الاتصال"); }
+    };
+    mr.start(); $("recBar").classList.add("on");
+    chat.rec.tm=setInterval(()=>{ const s=Math.round((Date.now()-chat.rec.t0)/1000); $("recT").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; if(s>=120) recStop(true); },300);
+  }catch(e){ toast("اسمح للبوابة باستخدام المايكروفون"); }
+}
+function recStop(send){ if(!chat.rec) return; chat.rec.send=send; chat.rec.mr.stop(); }
+function joinRoom(){
+  const n=chatName()||"عضو";
+  const url=`https://meet.jit.si/${encodeURIComponent(chat.cfg.roomName)}#config.startAudioOnly=true&config.startWithVideoMuted=true&config.prejoinConfig.enabled=false&userInfo.displayName=${encodeURIComponent(JSON.stringify(n))}`;
+  window.open(url,"_blank","noopener");
+}
+function openChatCfg(){
+  const c=chat.cfg;
+  openDlg("إعدادات الصوت في الساحة",`
+    <label class="aw-row"><span><b>الرسائل الصوتية</b><small>يقدر الأعضاء يسجّلون ويرسلون رسائل صوتية (حتى دقيقتين)</small></span><input type="checkbox" ${c.voice?"checked":""} onchange="chatSetCfg({voice:this.checked})"></label>
+    <div class="aw-row"><span><b>المحادثة الصوتية المباشرة</b><small>${c.room?"الغرفة مفتوحة الحين ✓":"غرفة مكالمة جماعية يدخلها الأعضاء من الساحة"}</small></span></div>
+    ${c.room?`<div class="actions"><button class="btn btn-sec" onclick="joinRoom()">انضم</button><button class="btn btn-pri" style="background:#a3352a" onclick="chatSetCfg({room:false})">إغلاق الغرفة</button></div>`
+      :`<label class="aw-row" style="border:0"><span><b>إشعار للأعضاء</b><small>يوصلهم إن المحادثة مفتوحة</small></span><input type="checkbox" id="roomNotify" checked></label>
+        <div class="actions"><button class="btn btn-pri" onclick="chatSetCfg({room:true,notify:$('roomNotify').checked})">🎙️ فتح المحادثة الصوتية</button></div>`}
+    <p class="hint" style="margin-top:8px">المكالمة عبر Jitsi المجاني. أول مرة تفتحها، ادخل أنت أولاً وسجّل دخول Jitsi (بحساب Google) عشان تبدأ الغرفة.</p>`);
+}
+async function chatSetCfg(p){
+  try{ const r=await chatReq(Object.assign({action:"chatCfg"},p));
+    if(r&&r.ok){ chat.cfg=r.cfg; renderChat(); if(p.room===true){ closeDlg(); toast("تم فتح المحادثة الصوتية"); joinRoom(); } else if(p.room===false){ closeDlg(); toast("تم إغلاق المحادثة الصوتية"); } else toast("تم الحفظ ✓"); }
+    else toast(r&&r.error==="unknown_action"?"حدّث كود السكربت أولاً":"تعذر الحفظ");
+  }catch(e){ toast("تعذر الاتصال"); }
 }
 async function chatSend(f){
   const text=f.t.value.trim(); if(!text) return;
