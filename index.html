@@ -1024,7 +1024,7 @@ async function recToggle(){
 function recStop(send){ if(!chat.rec) return; chat.rec.send=send; chat.rec.mr.stop(); }
 function joinRoom(){
   const n=chatName()||"عضو";
-  const url=`https://meet.jit.si/${encodeURIComponent(chat.cfg.roomName)}#config.startAudioOnly=true&config.startWithVideoMuted=true&config.prejoinConfig.enabled=false&userInfo.displayName=${encodeURIComponent(JSON.stringify(n))}`;
+  const url=`https://meet.jit.si/${encodeURIComponent(chat.cfg.roomName)}#config.startAudioOnly=true&config.startWithVideoMuted=true&config.prejoinConfig.enabled=false&config.disableDeepLinking=true&config.deeplinking.disabled=true&userInfo.displayName=${encodeURIComponent(JSON.stringify(n))}`;
   window.open(url,"_blank","noopener");
 }
 function openChatCfg(){
