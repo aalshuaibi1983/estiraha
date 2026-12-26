@@ -486,6 +486,17 @@ div.set-list:not(.card){border:1px solid var(--line);border-radius:14px}
 .chat-in textarea{flex:1;min-width:0;border:0;background:none;resize:none;font:inherit;font-size:.95rem;padding:6px 4px;color:var(--ink);max-height:120px;outline:none}
 .chat-in .btn{padding:9px 14px;flex:none}
 body:not(.admin) .nb[data-v="members"]{display:none!important}
+.np-b{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px;border:1.5px solid var(--gold);background:var(--gold-soft)}.np-b div{flex:1}.np-b b{display:block}.np-b small{color:var(--ink-3);font-size:.78rem}.np-ic{font-size:1.6rem}.np-b .btn{width:auto;flex:none}
+.np-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.np-sum div{background:var(--surface-2);border-radius:12px;padding:10px;text-align:center}.np-sum span{display:block;font-size:.72rem;color:var(--ink-3)}.np-sum b{font-size:1.05rem}
+.np-list{max-height:240px;overflow:auto;margin-bottom:6px}
+.ph-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.ph-row span{flex:1;font-size:.88rem}.ph-row input{width:140px;direction:ltr;text-align:left;border:1.5px solid var(--line);border-radius:10px;padding:7px 9px;font:inherit;background:var(--surface);color:var(--ink)}
+.fu-row .btn.sm{width:auto;flex:none}
+.cc{padding:14px}.cc-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.cc-top span{font-size:.85rem;color:var(--ink-2)}.cc-top b{font-size:1.4rem;color:var(--brand)}
+.cc-row{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;align-items:end;height:150px;margin-bottom:6px}
+.cc-col{display:flex;flex-direction:column;align-items:center;gap:3px;height:100%}.cc-p{font-size:.7rem;font-weight:700;color:var(--ink-2)}
+.cc-bar{flex:1;width:70%;background:var(--surface-2);border-radius:8px;display:flex;align-items:flex-end;overflow:hidden}.cc-bar div{width:100%;border-radius:8px}
+.cc-bar .hi{background:var(--brand)}.cc-bar .md{background:var(--gold)}.cc-bar .lo{background:#c9604f}
+.cc-col small{font-size:.66rem;color:var(--ink-3)}.cc-col.fut{opacity:.45}.cc-n{font-weight:700}
 .adm-group{margin:18px 4px 2px;font-size:.8rem;font-weight:700;color:var(--ink-3);letter-spacing:.2px}
 .me-push{display:inline-flex;align-items:center;gap:5px;margin-top:6px;border:1px dashed var(--line);background:var(--surface-2);color:var(--ink-3);border-radius:999px;padding:3px 10px;font-size:.72rem;font-weight:600}
 .me-push .ic{width:13px;height:13px}.me-push.on{border-style:solid;border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
@@ -1123,6 +1134,111 @@ function formPoll(){
 }
 setTimeout(()=>{ chatCheckUnread(); if(location.hash==="#chat"&&gateOK()) go("chat"); },2500);
 
+
+/* ======================= بدء الفترة الجديدة ======================= */
+function nextPeriodKey(k){ const [h,y]=String(k).split("-").map(Number); return h===1?`2-${y}`:`1-${y+1}`; }
+function periodEndISO(k){ const [h,y]=String(k).split("-").map(Number); return h===1?`${y}-06-30`:`${y}-12-31`; }
+function newPeriodBanner(){
+  const cur=appConfig.defaultPeriod||currentPeriod, nx=nextPeriodKey(cur), end=periodEndISO(cur), t=todayISO();
+  if(appData[nx]&&appConfig.defaultPeriod===nx) return "";
+  const soon=t>=end.slice(0,8)+"28";
+  if(!soon) return "";
+  const lbl=nx[0]==="1"?"الفترة الأولى":"الفترة الثانية", y=nx.split("-")[1];
+  return `<div class="card np-b"><span class="np-ic">🗓️</span><div><b>${t>end?"بدأت":"قربت"} ${lbl} ${y}</b><small>ابدأها الحين وترحّل أرصدة الأعضاء</small></div><button class="btn btn-pri sm" onclick="openNewPeriodWizard()">ابدأ</button></div>`;
+}
+function carryOf(m){ const paid=(m.months||[]).reduce((a,b)=>a+(+b||0),0); return Math.max(0,((m.target||0)-paid)+((m.pastDue||0)-(m.pastPaid||0))); }
+function openNewPeriodWizard(){
+  const cur=appConfig.defaultPeriod||currentPeriod, nx=nextPeriodKey(cur);
+  if(appData[nx]){
+    openDlg("الفترة الجديدة",`<p style="line-height:1.9">الفترة <b>${nx}</b> موجودة.${appConfig.defaultPeriod===nx?" وهي الظاهرة للأعضاء ✓":""}</p>
+      ${appConfig.defaultPeriod!==nx?`<div class="actions"><button class="btn btn-pri" onclick="currentPeriod='${nx}';setDefaultPeriod()">اجعلها الظاهرة للأعضاء</button></div>`:""}`); return;
+  }
+  const p=appData[cur], close=closingOf(p), rows=p.members.map(m=>({m,c:carryOf(m)})), owing=rows.filter(r=>r.c>0), tot=owing.reduce((s,r)=>s+r.c,0);
+  const lbl=nx[0]==="1"?"الفترة الأولى":"الفترة الثانية", y=nx.split("-")[1];
+  window.__npKey=nx;
+  openDlg(`بدء ${lbl} ${y}`,`
+    <div class="np-sum"><div><span>رصيد الصندوق المنقول</span><b class="num">${fmt2(close)}</b></div><div><span>متأخرات منقولة</span><b class="num">${fmt(tot)}</b></div><div><span>الأعضاء</span><b class="num">${p.members.length}</b></div></div>
+    <p class="hint" style="margin:8px 0">المنقول على كل عضو = اللي ما سدده من ${cur} ومن قبلها. والقسط الشهري يبقى نفسه.</p>
+    <div class="np-list">${owing.length?owing.sort((a,b)=>b.c-a.c).map(r=>`<div class="ps-row"><span>${esc(r.m.name)}</span><b class="num">${fmt(r.c)} ر.س</b></div>`).join(""):`<div class="empty">ما فيه متأخرات، كل الأعضاء مسددين ✓</div>`}</div>
+    <label class="aw-row"><span><b>إشعار لكل عضو برصيده الافتتاحي</b><small>يوصله على جواله: القسط الشهري والمنقول عليه</small></span><input type="checkbox" id="npNotify" checked></label>
+    ${todayISO()<=periodEndISO(cur)?`<p class="hint" style="color:#a3352a">تنبيه: ${cur} ما خلصت للحين. الأفضل تبدأ الفترة الجديدة بعد آخر سداد لشهرها الأخير.</p>`:""}
+    <div class="actions"><button class="btn btn-sec" onclick="closeDlg()">إلغاء</button><button class="btn btn-pri" onclick="startNewPeriod()">ابدأ الفترة الجديدة</button></div>`);
+}
+async function startNewPeriod(){
+  const nx=window.__npKey, cur=appConfig.defaultPeriod||currentPeriod, notify=$("npNotify")&&$("npNotify").checked;
+  if(!nx||appData[nx]) return;
+  const curr=appData[cur], half=nx[0], year=nx.split("-")[1], close=closingOf(curr);
+  appData[nx]={title:`رسوم الاستراحة لعام ${year}`,periodLabel:half==="1"?"الفترة الأولى":"الفترة الثانية",
+    monthNames:half==="1"?["يناير (1)","فبراير (2)","مارس (3)","أبريل (4)","مايو (5)","يونيو (6)"]:["يوليو (7)","أغسطس (8)","سبتمبر (9)","أكتوبر (10)","نوفمبر (11)","ديسمبر (12)"],
+    members:curr.members.map((m,i)=>Object.assign({id:i+1,name:m.name,pastDue:carryOf(m),pastPaid:0,months:[0,0,0,0,0,0],target:m.target},m.phone?{phone:m.phone}:{})),
+    extList:[],extPaid:0,supportList:[],supportName:"دعم",supportPaid:0,prevBalance:close,expenses:[]};
+  appConfig.sheetUrls=appConfig.sheetUrls||{}; appConfig.sheetUrls[nx]="";
+  appConfig.defaultPeriod=nx; currentPeriod=nx; openRows.clear(); persist(); closeDlg(); renderAll();
+  toast(`تم بدء ${appData[nx].periodLabel} ${year} ✓`);
+  if(!notify) return;
+  const lbl=`${appData[nx].periodLabel} ${year}`;
+  const items=appData[nx].members.map(m=>({name:m.name,title:`بدأت ${lbl} 🗓️`,
+    msg:`القسط الشهري ${fmt((m.target||0)/6)} ر.س، وآخر موعد يوم 27 من كل شهر.`+(m.pastDue>0?` ومنقول عليك من الفترة السابقة ${fmt(m.pastDue)} ر.س.`:` وحسابك من الفترة السابقة مسدد بالكامل ✓ جزاك الله خير.`)}));
+  setTimeout(async()=>{ try{ const r=await cloudPost({action:"notifyEach",pin:cloud.adminPin,items});
+    toast(r&&r.ok?`وصلت الإشعارات لـ ${r.sent} عضو مفعّل`:r&&r.error==="unknown_action"?"حدّث كود السكربت لإرسال الإشعارات":"تعذر إرسال الإشعارات"); }catch(e){ toast("تعذر إرسال الإشعارات"); } },2500);
+}
+
+/* ======================= متابعة المتأخرين بالواتساب ======================= */
+function normPhone(s){
+  let d=normDigits(String(s||"")).replace(/[^\d+]/g,"").replace(/^\+/,"").replace(/^00/,"");
+  if(/^05\d{8}$/.test(d)) d="966"+d.slice(1); else if(/^5\d{8}$/.test(d)) d="966"+d;
+  return /^\d{9,15}$/.test(d)?d:"";
+}
+function waTo(phone,text){ return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`; }
+function dueNowOf(m){ const a=analyzeMember(m,currentPeriod); return {a,due:a.overdueNow+a.graceDue}; }
+async function openFollowUp(){
+  openDlg("متابعة المتأخرين",`<div class="empty">جاري فحص الإشعارات…</div>`);
+  let st={};
+  try{ const r=await cloudPost({action:"pushStatus",pin:cloud.adminPin}); if(r&&r.ok) st=r.status; }catch(e){}
+  const p=P(), mName=monthShort((p.monthNames||[])[defaultMonthIdx()]||"");
+  const list=p.members.map((m,i)=>({m,i,...dueNowOf(m)})).filter(x=>x.due>0.5).sort((x,y)=>y.due-x.due);
+  const noPush=list.filter(x=>!st[x.m.name]), withPush=list.filter(x=>st[x.m.name]);
+  const msg=x=>`السلام عليكم ${x.m.name}\nتذكير بقطة الاستراحة${mName?` لشهر ${mName}`:""}: المطلوب منك ${fmt(x.due)} ر.س، وآخر موعد يوم 27.\nتقدر تشوف حسابك في البوابة: ${SITE_LINK}\nوإذا سددت مؤخراً فجزاك الله خير.`;
+  const row=x=>`<div class="fu-row"><div class="fu-n"><b>${esc(x.m.name)}</b><small class="num">${fmt(x.due)} ر.س</small></div>${x.m.phone?`<a class="btn btn-pri sm" target="_blank" rel="noopener" href="${waTo(x.m.phone,msg(x))}">واتساب</a>`:`<button class="btn btn-sec sm" onclick="closeDlg();formMember(${x.i})">أضف رقمه</button>`}</div>`;
+  $("dlgBody").innerHTML=list.length?`
+    <p class="hint" style="margin-bottom:8px">اللي عليهم مبالغ الحين: ${list.length}. منهم ${withPush.length} يوصلهم التذكير التلقائي، و${noPush.length} ما فعّلوا الإشعارات.</p>
+    ${noPush.length?`<div class="adm-group" style="margin-top:6px">ما فعّلوا الإشعارات (أرسل لهم واتساب)</div>${noPush.map(row).join("")}`:""}
+    ${withPush.length?`<div class="adm-group">مفعّلين الإشعارات 🔔</div>${withPush.map(x=>`<div class="ps-row ok"><span>${esc(x.m.name)}</span><b>${fmt(x.due)} ر.س</b></div>`).join("")}`:""}`
+    :`<div class="empty">ما فيه أحد عليه مبالغ الحين 👍</div>`;
+}
+function openPhones(){
+  const p=P();
+  openDlg("أرقام جوالات الأعضاء",`<p class="hint" style="margin-bottom:8px">تُستخدم لإرسال التذكير بالواتساب لعضو معيّن. الأرقام تظهر لك بس، وكل عضو يشوف رقمه هو.</p>
+    <form id="phF" onsubmit="event.preventDefault();savePhones(this)">${p.members.map((m,i)=>`<label class="ph-row"><span>${esc(m.name)}</span><input name="p${i}" type="tel" inputmode="tel" placeholder="05xxxxxxxx" value="${esc(m.phone?("0"+String(m.phone).replace(/^966/,"")):"")}"></label>`).join("")}
+    <div class="actions"><button type="submit" class="btn btn-pri">حفظ الأرقام</button></div></form>`);
+}
+function savePhones(f){
+  let bad=0; P().members.forEach((m,i)=>{ const v=f["p"+i].value.trim(); if(!v){ delete m.phone; return; } const n=normPhone(v); if(n) m.phone=n; else bad++; });
+  persist(); closeDlg(); renderAll(); toast(bad?`تم الحفظ، وفيه ${bad} رقم غير صحيح ما انحفظ`:"تم حفظ الأرقام ✓");
+}
+
+/* ======================= نسبة التحصيل ======================= */
+function collectChart(){
+  const p=P(), names=p.monthNames||[], n=p.members.length; if(!n) return "";
+  const last=Math.min(5,defaultMonthIdx());
+  const bars=names.map((nm,i)=>{
+    let full=0,amt=0,exp=0; p.members.forEach(m=>{const fee=(m.target||0)/6,v=+m.months[i]||0; amt+=v; exp+=fee; if(fee>0&&v>=fee) full++;});
+    const pct=exp?Math.round(Math.min(amt,exp)/exp*100):0, fut=i>last;
+    return `<div class="cc-col ${fut?"fut":""}"><span class="cc-p num">${fut?"":pct+"%"}</span><div class="cc-bar"><div style="height:${fut?0:pct}%" class="${pct>=80?"hi":pct>=50?"md":"lo"}"></div></div><small>${esc(monthShort(nm))}</small><small class="num cc-n">${fut?"":full+"/"+n}</small></div>`;
+  }).join("");
+  let due=0,got=0; p.members.forEach(m=>{const fee=(m.target||0)/6; for(let i=0;i<=last;i++){ due+=fee; got+=Math.min(+m.months[i]||0,fee);} });
+  const tot=due?Math.round(got/due*100):0;
+  return `<div class="card cc"><div class="cc-top"><span>تحصيل الفترة حتى الآن</span><b class="num">${tot}%</b></div><div class="cc-row">${bars}</div><p class="hint">النسبة = المحصّل من أقساط الشهر ÷ المطلوب. الرقم تحت الشهر = عدد اللي سددوا كامل.</p></div>`;
+}
+
+/* ======================= تنظيف الملفات القديمة ======================= */
+async function cleanupNow(){
+  if(!confirm("حذف الإيصالات الأقدم من 6 شهور والرسائل الصوتية الأقدم من 4 شهور من درايف؟ (تنتقل لسلة المحذوفات)")) return;
+  toast("جاري التنظيف…");
+  try{ const r=await cloudPost({action:"cleanupNow",pin:cloud.adminPin});
+    toast(r&&r.ok?`تم: ${r.receipts} إيصال و${r.voices} رسالة صوتية`:r&&r.error==="unknown_action"?"حدّث كود السكربت أولاً":"تعذر التنظيف"); }catch(e){ toast("تعذر الاتصال"); }
+}
+
 /* ======================= بوابة الدخول: تثبيت + إشعارات ======================= */
 let gateWait=true; setTimeout(()=>{gateWait=false; if(P()) renderMe();},8000);
 function gateOK(){ if(isAdmin||!pushHost()) return true; return isStandalone()&&pushState.on; }
@@ -1337,15 +1453,17 @@ function formMember(mi){
     fIn("name","الاسم","text",m.name),
     fIn("target","إجمالي اشتراك الفترة (6 أشهر)","number",m.target),
     fIn("pastDue","متبقي من الفترة السابقة","number",m.pastDue),
-    fIn("pastPaid","المسدّد من المتبقي السابق","number",m.pastPaid)
+    fIn("pastPaid","المسدّد من المتبقي السابق","number",m.pastPaid),
+    fIn("phone","رقم الجوال (للتذكير بالواتساب، يظهر لك بس)","tel",m.phone||"",'placeholder="05xxxxxxxx" inputmode="tel"')
   ], edit?"حفظ":"إضافة", f=>{
     const name=f.name.value.trim(); if(!name) return fErr("اكتب الاسم");
     if(P().members.some((x,j)=>x.name===name&&j!==mi)) return fErr("الاسم موجود مسبقاً");
     const target=+f.target.value||0, pastDue=+f.pastDue.value||0, pastPaid=Math.min(+f.pastPaid.value||0,pastDue);
     if(edit&&pastPaid>(m.pastPaid||0)) logPay(m,pastPaid-(m.pastPaid||0),"سداد متبقي الفترة السابقة","p");
     if(edit&&pastPaid>(m.pastPaid||0)) notePayment(mi,"سداد متبقي الفترة السابقة",pastPaid-(m.pastPaid||0));
-    if(edit){ const old=m.name; Object.assign(m,{name,target,pastDue,pastPaid}); if(LS.get("est_me")===old) LS.set("est_me",name); openRows.add(mi); }
-    else P().members.push({id:P().members.length+1,name,pastDue,pastPaid,months:[0,0,0,0,0,0],target});
+    const phone=normPhone(f.phone.value);
+    if(edit){ const old=m.name; Object.assign(m,{name,target,pastDue,pastPaid}); if(phone) m.phone=phone; else delete m.phone; if(LS.get("est_me")===old) LS.set("est_me",name); openRows.add(mi); }
+    else P().members.push(Object.assign({id:P().members.length+1,name,pastDue,pastPaid,months:[0,0,0,0,0,0],target},phone?{phone}:{}));
     persist(); closeDlg(); renderAll(); toast(edit?"تم حفظ التعديل":"تمت إضافة العضو");
   }));
 }
@@ -1428,7 +1546,7 @@ function formNewPeriod(){
     const curr=P(), half=key[0], year=key.split("-")[1], close=closingOf(curr);
     appData[key]={title:`رسوم الاستراحة لعام ${year}`,periodLabel:half==="1"?"الفترة الأولى":"الفترة الثانية",
       monthNames:half==="1"?["يناير (1)","فبراير (2)","مارس (3)","أبريل (4)","مايو (5)","يونيو (6)"]:["يوليو (7)","أغسطس (8)","سبتمبر (9)","أكتوبر (10)","نوفمبر (11)","ديسمبر (12)"],
-      members:curr.members.map((m,i)=>{const paid=(m.months||[]).reduce((a,b)=>a+(+b||0),0);return{id:i+1,name:m.name,pastDue:Math.max(0,(m.target-paid)+(m.pastDue-m.pastPaid)),pastPaid:0,months:[0,0,0,0,0,0],target:m.target}}),
+      members:curr.members.map((m,i)=>{const paid=(m.months||[]).reduce((a,b)=>a+(+b||0),0);return Object.assign({id:i+1,name:m.name,pastDue:Math.max(0,(m.target-paid)+(m.pastDue-m.pastPaid)),pastPaid:0,months:[0,0,0,0,0,0],target:m.target},m.phone?{phone:m.phone}:{})}),
       extList:[],extPaid:0,supportList:[],supportName:"دعم",supportPaid:0,prevBalance:close,expenses:[]};
     appConfig.sheetUrls=appConfig.sheetUrls||{}; appConfig.sheetUrls[key]="";
     currentPeriod=key; persist(); closeDlg(); renderAll(); toast("تم إنشاء الفترة "+key);
@@ -1854,7 +1972,7 @@ function renderAdmin(){
   const late=p.members.map((m,i)=>({m,i,a:analyzeMember(m,currentPeriod)})).filter(x=>x.a.overdueNow>0).sort((x,y)=>y.a.overdueNow-x.a.overdueNow);
   const recent=(p.expenses||[]).map((e,idx)=>({e,idx})).sort((a,b)=>(b.e.date||"").localeCompare(a.e.date||"")||b.idx-a.idx).slice(0,4);
   const tile=(ic,t,sub,fn,cls="")=>`<button class="tile ${cls}" onclick="${fn}"><span class="t-ic">${SV(ic)}</span><b>${t}</b><small>${sub}</small></button>`;
-  box.innerHTML=`
+  box.innerHTML=newPeriodBanner()+`
   <div class="adm-hero">
     <div class="ah-top"><div><span>قطة شهر ${esc(mName)}</span><b class="num">${paid} <small>من ${total} سددوا</small></b></div><div class="ah-sum"><span>المحصّل</span><b class="num">${fmt(sum)}</b></div></div>
     <div class="ah-bar"><div style="width:${pct}%"></div></div>
@@ -1875,8 +1993,12 @@ function renderAdmin(){
     <button onclick="formPush()">${SV("bell")}<span>إشعار لجوالات الأعضاء</span><small>للكل أو لعضو</small></button>
     <button onclick="openAutoPush()">${SV("clock")}<span>الإشعارات التلقائية</span><small>${appConfig.autoRemind!==false?"مفعّلة":"متوقفة"}</small></button>
     <button onclick="openPushStatus()">${SV("users")}<span>مين فعّل الإشعارات</span></button>
+    <button onclick="openFollowUp()">${SV("chat")}<span>متابعة المتأخرين</span><small>واتساب للي ما فعّلوا الإشعارات</small></button>
     <button onclick="sendGroupReminder()">${SV("chat")}<span>تذكير جماعي للقروب</span><small>صورة أو PDF</small></button>
   </div>
+
+  <div class="section-title"><h2>نسبة التحصيل</h2><span>${esc(p.periodLabel||"")}</span></div>
+  ${collectChart()}
 
   <div class="section-title"><h2>يحتاجون متابعة</h2><span>${late.length?late.length+" أعضاء":""}</span></div>
   <div class="card">${late.length?late.slice(0,6).map(({m,i,a})=>`<div class="fu-row">
@@ -1891,7 +2013,10 @@ function renderAdmin(){
 
   <div class="section-title"><h2>الإعدادات</h2></div>
   <div class="card set-list">
+    <button onclick="openNewPeriodWizard()">${SV("next")}<span>بدء الفترة الجديدة</span><small>ترحيل وإشعار الأعضاء</small></button>
     <button onclick="openPeriodTools()">${SV("cal")}<span>الفترات</span><small>التبديل والترحيل</small></button>
+    <button onclick="openPhones()">${SV("user")}<span>أرقام جوالات الأعضاء</span><small>للتذكير بالواتساب</small></button>
+    <button onclick="cleanupNow()">${SV("trash")}<span>تنظيف الملفات القديمة</span><small>إيصالات وصوتيات قديمة في درايف</small></button>
     <button onclick="openChatCode()">${SV("chat")}<span>رمز ساحة النقاش</span><small>عرض وتغيير</small></button>
     <button onclick="openClaims()">${SV("lock")}<span>ربط الأعضاء بأجوالهم</span><small>فك الربط لتغيير الاسم</small></button>
     <button onclick="formRefDate()">${SV("cal")}<span>التاريخ المرجعي</span><small class="num">${refDateStr}</small></button>
