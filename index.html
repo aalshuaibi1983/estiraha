@@ -1199,12 +1199,17 @@ async function openFollowUp(){
   const list=p.members.map((m,i)=>({m,i,...dueNowOf(m)})).filter(x=>x.due>0.5).sort((x,y)=>y.due-x.due);
   const noPush=list.filter(x=>!st[x.m.name]), withPush=list.filter(x=>st[x.m.name]);
   const msg=x=>`السلام عليكم ${x.m.name}\nتذكير بقطة الاستراحة${mName?` لشهر ${mName}`:""}: المطلوب منك ${fmt(x.due)} ر.س، وآخر موعد يوم 27.\nتقدر تشوف حسابك في البوابة: ${SITE_LINK}\nوإذا سددت مؤخراً فجزاك الله خير.`;
+  const paidNo=p.members.map((m,i)=>({m,i,...dueNowOf(m)})).filter(x=>!(x.due>0.5)&&!st[x.m.name]);
+  const tmsg=x=>`السلام عليكم ${x.m.name}\nشكراً لك 🌷 وصلت قطة الاستراحة${mName?` لشهر ${mName}`:""} كاملة.\nالله يجزاك خير ويبارك فيك.\nتقدر تشوف حسابك في البوابة: ${SITE_LINK}`;
+  const trow=x=>`<div class="fu-row"><div class="fu-n"><b>${esc(x.m.name)}</b><small style="color:var(--ok,#2e7d32)">مسدد ✓</small></div>${x.m.phone?`<a class="btn btn-pri sm" target="_blank" rel="noopener" href="${waTo(x.m.phone,tmsg(x))}">شكر واتساب</a>`:`<button class="btn btn-sec sm" onclick="closeDlg();formMember(${x.i})">أضف رقمه</button>`}</div>`;
+  const thanksBlock=paidNo.length?`<div class="adm-group" style="margin-top:10px">سددوا وما فعّلوا الإشعارات (أرسل لهم شكر)</div>${paidNo.map(trow).join("")}`:"";
   const row=x=>`<div class="fu-row"><div class="fu-n"><b>${esc(x.m.name)}</b><small class="num">${fmt(x.due)} ر.س</small></div>${x.m.phone?`<a class="btn btn-pri sm" target="_blank" rel="noopener" href="${waTo(x.m.phone,msg(x))}">واتساب</a>`:`<button class="btn btn-sec sm" onclick="closeDlg();formMember(${x.i})">أضف رقمه</button>`}</div>`;
   $("dlgBody").innerHTML=list.length?`
     <p class="hint" style="margin-bottom:8px">اللي عليهم مبالغ الحين: ${list.length}. منهم ${withPush.length} يوصلهم التذكير التلقائي، و${noPush.length} ما فعّلوا الإشعارات.</p>
     ${noPush.length?`<div class="adm-group" style="margin-top:6px">ما فعّلوا الإشعارات (أرسل لهم واتساب)</div>${noPush.map(row).join("")}`:""}
-    ${withPush.length?`<div class="adm-group">مفعّلين الإشعارات 🔔</div>${withPush.map(x=>`<div class="ps-row ok"><span>${esc(x.m.name)}</span><b>${fmt(x.due)} ر.س</b></div>`).join("")}`:""}`
-    :`<div class="empty">ما فيه أحد عليه مبالغ الحين 👍</div>`;
+    ${withPush.length?`<div class="adm-group">مفعّلين الإشعارات 🔔</div>${withPush.map(x=>`<div class="ps-row ok"><span>${esc(x.m.name)}</span><b>${fmt(x.due)} ر.س</b></div>`).join("")}`:""}
+    ${thanksBlock}`
+    :`<div class="empty">ما فيه أحد عليه مبالغ الحين 👍</div>${thanksBlock}`;
 }
 function openPhones(){
   const p=P();
