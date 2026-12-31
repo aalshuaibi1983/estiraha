@@ -162,6 +162,17 @@
 <div class="paybar" id="payBar"><div class="pb-t" id="payBarTxt"></div><button class="pb-go" onclick="sendPendingReceipt()"><svg class="ic"><use href="#i-receipt"/></svg>إيصال</button><button class="pb-x" onclick="dismissPay()"><svg class="ic"><use href="#i-x"/></svg></button></div>
 <div class="toast" id="toast"></div>
 
+<script>
+// حارس الإقلاع: يفرض فحص تحديث عامل الخدمة مع كل فتح، ويعيد التحميل مرة واحدة عند تبدّل المتحكّم حتى لا يعلق التطبيق المثبّت على نسخة قديمة
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); }).catch(function () {});
+  var __swReloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (__swReloaded || sessionStorage.getItem("est_sw_reloaded")) return;
+    __swReloaded = true; sessionStorage.setItem("est_sw_reloaded", "1"); location.reload();
+  });
+}
+</script>
 <script src="app.js"></script>
 </body>
 </html>
