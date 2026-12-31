@@ -1,6 +1,6 @@
 // خدمة التطبيق: تجعل البوابة قابلة للتثبيت وتفتح حتى بدون إنترنت (آخر نسخة محفوظة)
-const CACHE = "estiraha-v19";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const CACHE = "estiraha-v20";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./style.css", "./app.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
