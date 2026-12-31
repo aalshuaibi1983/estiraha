@@ -75,10 +75,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .av.wait{background:var(--wait-soft);color:var(--wait);border:1px solid var(--wait-line)}
 .me-name{font-size:1.15rem;font-weight:700;line-height:1.25}
 .me-sub{font-size:.78rem;color:var(--ink-3)}
-.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 10px;font-size:.74rem;font-weight:600;white-space:nowrap}
-.pill.ok{background:var(--ok-soft);color:var(--ok)}
-.pill.late{background:var(--late-soft);color:var(--late)}
-.pill.wait{background:var(--wait-soft);color:var(--wait)}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 12px;font-size:.78rem;font-weight:800;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok);border:1.5px solid var(--ok)}
+.pill.late{background:var(--late-soft);color:var(--late);border:1.5px solid var(--late)}
+.pill.wait{background:var(--wait-soft);color:var(--wait);border:1.5px solid var(--wait)}
 .me-due{margin:16px 0 14px;text-align:center}
 .me-due .lbl{font-size:.86rem;font-weight:700;color:var(--ink-2)}
 .me-due .big{font-size:2.9rem;font-weight:700;line-height:1.1;margin:2px 0}
@@ -87,14 +87,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .mo{border-radius:12px;padding:7px 2px 6px;text-align:center;background:var(--surface-2);border:1px solid var(--line)}
 .mo b{display:block;font-size:.7rem;font-weight:600;color:var(--ink-3)}
-.mo i{display:flex;justify-content:center;align-items:center;height:18px;font-style:normal;font-size:.82rem;font-weight:700;margin-top:1px}.mo i .ic{width:15px;height:15px;stroke-width:2.2}
+.mo i{display:flex;justify-content:center;align-items:center;height:18px;font-style:normal;font-size:.95rem;font-weight:800;margin-top:1px}.mo i .ic{width:15px;height:15px;stroke-width:2.2}
 .mo.paid{background:var(--ok-soft);border-color:var(--ok-line)} .mo.paid i,.mo.paid b{color:var(--ok)}
 .mo.late{background:var(--late-soft);border-color:var(--late-line)} .mo.late i,.mo.late b{color:var(--late)}
 .mo.grace{background:var(--wait-soft);border-color:var(--wait-line)} .mo.grace i,.mo.grace b{color:var(--wait)}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .trio div{background:var(--surface-2);border-radius:14px;padding:9px 6px;text-align:center}
 .trio span{display:block;font-size:.7rem;color:var(--ink-3);font-weight:700}
-.trio b{font-size:1rem;font-weight:700}
+.trio b{font-size:1.18rem;font-weight:800}
 .actions{display:flex;gap:8px;margin-top:14px}
 .btn .ic{width:18px;height:18px}
 .btn{flex:1;border:none;border-radius:14px;padding:12px 10px;font-size:.9rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
@@ -124,7 +124,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .flow .card{padding:11px 10px}
 .flow span{display:block;font-size:.72rem;color:var(--ink-3);font-weight:700}
-.flow b{font-size:1.02rem;font-weight:700}
+.flow b{font-size:1.2rem;font-weight:800}
 .flow small{display:block;font-size:.68rem;color:var(--ink-3)}
 .eq{padding:14px 16px;margin-top:10px}
 .eq-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:.88rem;color:var(--ink-2)}
@@ -165,7 +165,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .segs i{flex:1;height:6px;border-radius:4px;background:var(--fut)}
 .segs i.paid{background:var(--ok)} .segs i.late{background:var(--late)} .segs i.grace{background:var(--wait)}
 .row-amt .ic{width:20px;height:20px;stroke-width:2.4}
-.row-amt{text-align:left;font-size:.95rem;font-weight:700;white-space:nowrap}
+.row-amt{text-align:left;font-size:1.08rem;font-weight:800;white-space:nowrap}
 .row-amt small{display:block;font-size:.66rem;font-weight:700;color:var(--ink-3)}
 .row-amt.late{color:var(--late)} .row-amt.ok{color:var(--ok)} .row-amt.wait{color:var(--wait)}
 .row-d{display:none;padding:0 14px 14px}
@@ -511,3 +511,21 @@ body.gated .top .nav,body.gated #miniFund,body.gated #v-me .section-title,body.g
 .pb-go .ic{width:16px;height:16px}
 .pb-x{border:none;background:none;color:inherit;opacity:.6;width:30px;height:30px;display:grid;place-items:center}
 .pb-x .ic{width:16px;height:16px}
+
+/* شريط ملخص الصندوق أعلى بطاقتي */
+.fund-strip{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(40,50,40,.06)}
+.fund-strip .fs-top{display:flex;justify-content:space-between;align-items:baseline}
+.fund-strip .fs-top b{font-size:.92rem}
+.fund-strip .fs-top span{font-size:1.15rem;font-weight:800;color:var(--ok)}
+.fund-strip .fs-bar{height:11px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin:8px 0 11px}
+.fund-strip .fs-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand-2),var(--ok));border-radius:99px}
+.fund-strip .fs-row{display:flex;text-align:center}
+.fund-strip .fs-row>div{flex:1}
+.fund-strip .fs-row>div+div{border-right:1px solid var(--line)}
+.fund-strip .fs-row small{display:block;font-size:.7rem;color:var(--ink-3);font-weight:700;margin-bottom:2px}
+.fund-strip .fs-row b{font-size:1.32rem;font-weight:800}
+.fund-strip .fs-row b.late{color:var(--late)}
+/* سطر نقص الشهر داخل خلية الشهر */
+.mo .sf{display:block;font-size:.66rem;font-weight:800;margin-top:2px}
+.mo.late .sf{color:var(--late)}
+.mo.grace .sf{color:var(--wait)}
