@@ -610,7 +610,7 @@ function renderMe(){
   if(a.overdueNow>0){lbl="المطلوب منك الآن";big=`${fmt(a.overdueNow)}<span class="cur">ر.س</span>`;note=a.pastRem>0?`منها ${fmt(a.pastRem)} ر.س من الفترة السابقة`:"أقساط فات موعدها • الاستحقاق يوم 27"}
   else if(a.overall==="wait"){lbl="قسط الشهر الحالي — المهلة حتى 27";big=`${fmt(a.graceDue)}<span class="cur">ر.س</span>`;note="لا توجد عليك متأخرات"}
   else{lbl="لا توجد متأخرات";big="منتظم";note="شكراً لالتزامك"}
-  box.innerHTML=fundStripHtml(stats())+`<div class="card me">
+  box.innerHTML=`<div class="card me">
     <div class="me-top"><div class="av ${a.overall}">${esc(m.name.trim()[0])}</div>
       <div style="flex:1;min-width:0"><div class="me-name">${esc(m.name)}</div>${pushSupported()?(pushState.on?`<button class="me-push on" onclick="enablePush()">${SV("bell")} الإشعارات مفعّلة ✓</button>`:`<button class="me-push" onclick="enablePush()">${SV("bell")} فعّل الإشعارات</button>`):""}<div class="me-sub">القسط ${fmt(a.fee)} ر.س شهرياً • ${esc(p.periodLabel||"")}</div></div>
       <span class="pill ${a.overall}">${ST[a.overall]}${a.overall==="late"?" \u2022 "+fmt(a.overdueNow)+" ر.س":a.overall==="wait"?" \u2022 "+fmt(a.graceDue)+" ر.س":""}</span></div>
@@ -628,11 +628,6 @@ function ring(pct,size=84,stroke=8,col="#fde7b0",track="rgba(255,255,255,.18)"){
   const r=(size-stroke)/2,c=2*Math.PI*r;
   return `<svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${track}" stroke-width="${stroke}"/>
   <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(100,pct)/100)}"/></svg>`;
-}
-function fundStripHtml(s){
-  return `<div class="fund-strip"><div class="fs-top"><b>تحصيل الفترة</b><span class="num">${s.rate}%</span></div>
-  <div class="fs-bar"><i style="width:${Math.min(100,s.rate)}%"></i></div>
-  <div class="fs-row"><div><small>المتاح بالصندوق</small><b class="num">${fmt(s.cash)}</b></div><div><small>إجمالي المتأخر</small><b class="num late">${fmt(s.over)}</b></div><div><small>المصروفات</small><b class="num">${fmt(s.exp)}</b></div></div></div>`;
 }
 function heroHtml(s){
   return `<div class="hero"><div class="hero-row">

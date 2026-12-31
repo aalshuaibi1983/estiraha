@@ -512,19 +512,6 @@ body.gated .top .nav,body.gated #miniFund,body.gated #v-me .section-title,body.g
 .pb-x{border:none;background:none;color:inherit;opacity:.6;width:30px;height:30px;display:grid;place-items:center}
 .pb-x .ic{width:16px;height:16px}
 
-/* شريط ملخص الصندوق أعلى بطاقتي */
-.fund-strip{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(40,50,40,.06)}
-.fund-strip .fs-top{display:flex;justify-content:space-between;align-items:baseline}
-.fund-strip .fs-top b{font-size:.92rem}
-.fund-strip .fs-top span{font-size:1.15rem;font-weight:800;color:var(--ok)}
-.fund-strip .fs-bar{height:11px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin:8px 0 11px}
-.fund-strip .fs-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand-2),var(--ok));border-radius:99px}
-.fund-strip .fs-row{display:flex;text-align:center}
-.fund-strip .fs-row>div{flex:1}
-.fund-strip .fs-row>div+div{border-right:1px solid var(--line)}
-.fund-strip .fs-row small{display:block;font-size:.7rem;color:var(--ink-3);font-weight:700;margin-bottom:2px}
-.fund-strip .fs-row b{font-size:1.32rem;font-weight:800}
-.fund-strip .fs-row b.late{color:var(--late)}
 /* سطر نقص الشهر داخل خلية الشهر */
 .mo .sf{display:block;font-size:.66rem;font-weight:800;margin-top:2px}
 .mo.late .sf{color:var(--late)}
