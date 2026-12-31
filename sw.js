@@ -1,5 +1,5 @@
 // خدمة التطبيق: تجعل البوابة قابلة للتثبيت وتفتح حتى بدون إنترنت (آخر نسخة محفوظة)
-const CACHE = "estiraha-v24";
+const CACHE = "estiraha-v25";
 const CORE = ["./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./style.css", "./app.js"];
 self.addEventListener("install", e => {
   // تخزين كل ملف على حدة: فشل ملف واحد لا يُفشل تحديث الخدمة بالكامل
@@ -14,14 +14,14 @@ self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return; // البيانات من السحابة لا تُخزَّن هنا
   if (e.request.mode === "navigate") {
-    // فتح البوابة: الشبكة أولاً مع مهلة ٥ ثوانٍ؛ عند بطئها أو انقطاعها تُعرض آخر نسخة محفوظة بدل التعليق على شاشة البدء
+    // فتح البوابة: الشبكة أولاً مع مهلة ثانيتين ونصف؛ عند بطئها أو انقطاعها تُعرض آخر نسخة محفوظة بدل التعليق على شاشة البدء
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
       const cached = await cache.match("./index.html");
       try {
         const net = await Promise.race([
           fetch(e.request),
-          new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 5000))
+          new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 2500))
         ]);
         if (net && net.ok && !net.redirected) cache.put("./index.html", net.clone());
         return net;
