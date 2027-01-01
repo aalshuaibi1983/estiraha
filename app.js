@@ -473,8 +473,11 @@ function carryOf(m){ const paid=(m.months||[]).reduce((a,b)=>a+(+b||0),0); retur
 function openNewPeriodWizard(){
   const cur=appConfig.defaultPeriod||currentPeriod, nx=nextPeriodKey(cur);
   if(appData[nx]){
-    openDlg("الفترة الجديدة",`<p style="line-height:1.9">الفترة <b>${nx}</b> موجودة.${appConfig.defaultPeriod===nx?" وهي الظاهرة للأعضاء ✓":""}</p>
-      ${appConfig.defaultPeriod!==nx?`<div class="actions"><button class="btn btn-pri" onclick="currentPeriod='${nx}';setDefaultPeriod()">اجعلها الظاهرة للأعضاء</button></div>`:""}`); return;
+    const src=appData[cur], dst=appData[nx], close=closingOf(src), tot=src.members.reduce((s,m)=>s+carryOf(m),0), isDef=appConfig.defaultPeriod===nx;
+    window.__npKey=nx;
+    openDlg("الفترة الجديدة",`<p style="line-height:1.9">الفترة <b>${nx}</b> موجودة${isDef?" وهي الظاهرة للأعضاء":""}.</p>
+      <p style="line-height:1.9">بضغطة واحدة يُعاد ترحيل كل الأرصدة إليها من إقفال ${cur}: رصيد الصندوق <b>${fmt2(close)} ر.س</b> ومتأخرات الأعضاء <b>${fmt(tot)} ر.س</b> — وتُصحَّح أرصدة كل الأعضاء دفعة واحدة${isDef?"":`، وتصبح هي الظاهرة للأعضاء`}.</p>
+      <div class="actions"><button class="btn btn-sec" onclick="closeDlg()">إلغاء</button><button class="btn btn-pri" onclick="repairExistingPeriod()">رحّل وصحّح كل الأرصدة</button></div>`); return;
   }
   const p=appData[cur], close=closingOf(p), rows=p.members.map(m=>({m,c:carryOf(m)})), owing=rows.filter(r=>r.c>0), tot=owing.reduce((s,r)=>s+r.c,0);
   const lbl=nx[0]==="1"?"الفترة الأولى":"الفترة الثانية", y=nx.split("-")[1];
@@ -486,6 +489,14 @@ function openNewPeriodWizard(){
     <label class="aw-row"><span><b>إشعار لكل عضو برصيده الافتتاحي</b><small>يوصله على جواله: القسط الشهري والمنقول عليه</small></span><input type="checkbox" id="npNotify" checked></label>
     ${todayISO()<=periodEndISO(cur)?`<p class="hint" style="color:#a3352a">تنبيه: ${cur} ما خلصت للحين. الأفضل تبدأ الفترة الجديدة بعد آخر سداد لشهرها الأخير.</p>`:""}
     <div class="actions"><button class="btn btn-sec" onclick="closeDlg()">إلغاء</button><button class="btn btn-pri" onclick="startNewPeriod()">ابدأ الفترة الجديدة</button></div>`);
+}
+function repairExistingPeriod(){
+  const nx=window.__npKey, cur=appConfig.defaultPeriod||currentPeriod;
+  if(!nx||!appData[nx]||!appData[cur]) return;
+  applyCarry(appData[cur], appData[nx]);
+  appConfig.defaultPeriod=nx; currentPeriod=nx; openRows.clear();
+  persist(); closeDlg(); renderAll();
+  toast(`تم ترحيل وتصحيح أرصدة ${appData[nx].periodLabel||""} ${nx.split("-")[1]||""} ✓`);
 }
 async function startNewPeriod(){
   const nx=window.__npKey, cur=appConfig.defaultPeriod||currentPeriod, notify=$("npNotify")&&$("npNotify").checked;
@@ -856,13 +867,22 @@ function closingOf(p){
   const te=(p.expenses||[]).reduce((s,e)=>s+(+e.amount||0),0);
   return Number(((p.prevBalance||0)+tm+tp+(p.extPaid||0)+(p.supportPaid||0)-te).toFixed(2));
 }
+function applyCarry(curr, nx){
+  // الترحيل بالترتيب لا بالاسم: ترتيب الأعضاء ثابت بين الفترات، فلا يتعطّل الترحيل إذا اختلف لقب العضو عن اسمه بين فترتين
+  nx.prevBalance = closingOf(curr);
+  curr.members.forEach((cm,i)=>{
+    const nm = nx.members[i]; if(!nm) return;
+    const paid = (cm.months||[]).reduce((a,b)=>a+(+b||0),0);
+    nm.pastDue = Math.max(0,(cm.target-paid)+(cm.pastDue-cm.pastPaid));
+  });
+  return nx.prevBalance;
+}
 function askCarry(){
   const keys=Object.keys(appData), idx=keys.indexOf(currentPeriod);
   if(idx===-1||idx===keys.length-1) return toast("لا توجد فترة بعد هذه؛ أنشئ فترة جديدة");
   const next=keys[idx+1], close=closingOf(P());
   confirmDlg(`ترحيل رصيد الإقفال (<b>${fmt2(close)} ر.س</b>) ومتبقي كل عضو من ${currentPeriod} إلى ${next}؟`,"ترحيل",()=>{
-    const curr=P(), nx=appData[next]; nx.prevBalance=close;
-    nx.members.forEach(nm=>{const cm=curr.members.find(x=>x.name===nm.name); if(cm){const paid=(cm.months||[]).reduce((a,b)=>a+(+b||0),0); nm.pastDue=Math.max(0,(cm.target-paid)+(cm.pastDue-cm.pastPaid));}});
+    applyCarry(P(), appData[next]);
     persist(); renderAll(); toast("تم الترحيل إلى "+next);
   });
 }

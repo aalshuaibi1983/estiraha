@@ -44,7 +44,7 @@ function extractConst(name) {
   return src.slice(start, end).replace(/^\n/, '').replace(/;\s*$/, '') + ';';
 }
 
-const names = ['getMonthDueState', 'analyzeMember', 'carryOf', 'closingOf', 'allocate', 'defaultMonthIdx'];
+const names = ['getMonthDueState', 'analyzeMember', 'carryOf', 'closingOf', 'allocate', 'defaultMonthIdx', 'applyCarry'];
 const code = [
   'let refDateStr = "2026-01-01";',
   'let currentPeriod = "2-2026";',
@@ -52,7 +52,7 @@ const code = [
   'const P = () => appData[currentPeriod];',
   extractConst('monthShort'),
   ...names.map(extract),
-  'globalThis.__api = { getMonthDueState, analyzeMember, carryOf, closingOf, allocate, defaultMonthIdx,',
+  'globalThis.__api = { getMonthDueState, analyzeMember, carryOf, closingOf, allocate, defaultMonthIdx, applyCarry,',
   '  setRef: v => { refDateStr = v; }, setPeriod: v => { currentPeriod = v; }, setData: v => { appData = v; } };'
 ].join('\n');
 
@@ -107,6 +107,27 @@ console.log('المتبقي المرحّل:');
 eq(A.carryOf(M({ months: [250, 250, 250, 250, 0, 0] })), 500, 'دفع 1000 من 1500: المرحّل 500');
 eq(A.carryOf(M({ months: [250, 250, 250, 250, 0, 0], pastDue: 500, pastPaid: 200 })), 800, 'مع متبقي سابق صافٍ 300: المرحّل 800');
 eq(A.carryOf(M({ months: [300, 300, 300, 300, 300, 300] })), 0, 'دفع زائد: المرحّل صفر لا سالب');
+
+/* ---------- applyCarry (ترحيل بالترتيب، لا بالاسم) ---------- */
+{
+  const curr = { prevBalance: 1000, extPaid: 0, supportPaid: 0, expenses: [{ amount: 200 }],
+    members: [
+      { name: 'محمد سعد', target: 1500, months: [250,250,250,250,250,250], pastDue: 0, pastPaid: 0 },
+      { name: 'عبدالله فهد', target: 1500, months: [250,250,0,0,0,0], pastDue: 250, pastPaid: 250 },
+      { name: 'ناصر سعد', target: 600, months: [100,100,100,100,100,100], pastDue: 39, pastPaid: 39 } ] };
+  // الفترة التالية بأسماء مختلفة (ألقاب) وبأرصدة افتتاحية قديمة خاطئة — نفس ترتيب الأعضاء
+  const nx = { prevBalance: 1, expenses: [], extPaid: 0, supportPaid: 0,
+    members: [
+      { name: 'بو سعد', target: 1500, months: [0,0,0,0,0,0], pastDue: 500, pastPaid: 0 },
+      { name: 'الزعيم', target: 1500, months: [0,0,0,0,0,0], pastDue: 999, pastPaid: 0 },
+      { name: 'ناصر سعد', target: 600, months: [0,0,0,0,0,0], pastDue: 639, pastPaid: 0 } ] };
+  A.applyCarry(curr, nx);
+  eq(nx.prevBalance, A.closingOf(curr), 'applyCarry: prevBalance = closingOf(curr)');
+  eq(nx.members[0].pastDue, 0, 'applyCarry: مسدد بالكامل رغم اختلاف الاسم -> 0');
+  eq(nx.members[1].pastDue, 1000, 'applyCarry: متبقي الأشهر + المنقول الصافي');
+  eq(nx.members[2].pastDue, 0, 'applyCarry: هدف مخفض مسدد -> 0');
+  eq(nx.members[1].months.join(','), '0,0,0,0,0,0', 'applyCarry: لا يمس دفعات الفترة التالية');
+}
 
 /* ---------- closingOf ---------- */
 console.log('رصيد الإقفال:');
