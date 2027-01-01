@@ -622,8 +622,10 @@ function renderMe(){
   else if(a.overall==="wait"){lbl="قسط الشهر الحالي — المهلة حتى 27";big=`${fmt(a.graceDue)}<span class="cur">ر.س</span>`;note="لا توجد عليك متأخرات"}
   else{lbl="لا توجد متأخرات";big="منتظم";note="شكراً لالتزامك"}
   box.innerHTML=`<div class="card me">
-    <div class="me-top"><div class="av ${a.overall}">${esc(m.name.trim()[0])}</div>
-      <div style="flex:1;min-width:0"><div class="me-name">${esc(m.name)}</div>${pushSupported()?(pushState.on?`<button class="me-push on" onclick="enablePush()">${SV("bell")} الإشعارات مفعّلة ✓</button>`:`<button class="me-push" onclick="enablePush()">${SV("bell")} فعّل الإشعارات</button>`):""}<div class="me-sub">القسط ${fmt(a.fee)} ر.س شهرياً • ${esc(p.periodLabel||"")}</div></div>
+    <div class="me-head-c"><div class="av ${a.overall}">${esc(m.name.trim()[0])}</div>
+      <div class="me-name-c">${esc(m.name)}</div>
+      <div class="me-sub">القسط ${fmt(a.fee)} ر.س شهرياً • ${esc(p.periodLabel||"")}</div>
+      ${pushSupported()?(pushState.on?`<button class="me-push on" onclick="enablePush()">${SV("bell")} الإشعارات مفعّلة ✓</button>`:`<button class="me-push" onclick="enablePush()">${SV("bell")} فعّل الإشعارات</button>`):""}
       <span class="pill ${a.overall}">${ST[a.overall]}${a.overall==="late"?" \u2022 "+fmt(a.overdueNow)+" ر.س":a.overall==="wait"?" \u2022 "+fmt(a.graceDue)+" ر.س":""}</span></div>
     <div class="me-due"><div class="lbl">${lbl}</div><div class="big num ${a.overall}">${big}</div><div class="note">${note}</div></div>
     ${monthsHtml(a,"icon")}

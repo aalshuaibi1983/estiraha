@@ -1,5 +1,5 @@
 // خدمة التطبيق: تجعل البوابة قابلة للتثبيت وتفتح حتى بدون إنترنت (آخر نسخة محفوظة)
-const CACHE = "estiraha-v26";
+const CACHE = "estiraha-v27";
 const CORE = ["./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./style.css", "./app.js"];
 self.addEventListener("install", e => {
   // تخزين كل ملف على حدة: فشل ملف واحد لا يُفشل تحديث الخدمة بالكامل

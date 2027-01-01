@@ -74,6 +74,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .av.late{background:var(--late-soft);color:var(--late);border:1px solid var(--late-line)}
 .av.wait{background:var(--wait-soft);color:var(--wait);border:1px solid var(--wait-line)}
 .me-name{font-size:1.15rem;font-weight:700;line-height:1.25}
+.me-head-c{display:flex;flex-direction:column;align-items:center;text-align:center}
+.me-head-c .av{width:54px;height:54px;border-radius:17px;font-size:1.35rem}
+.me-name-c{font-size:1.35rem;font-weight:800;line-height:1.3;margin-top:7px}
+.me-head-c .me-sub{margin-top:1px}
+.me-head-c .me-push{margin-top:5px}
+.me-head-c .pill{margin-top:9px}
 .me-sub{font-size:.78rem;color:var(--ink-3)}
 .pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 12px;font-size:.78rem;font-weight:800;white-space:nowrap}
 .pill.ok{background:var(--ok-soft);color:var(--ok);border:1.5px solid var(--ok)}
